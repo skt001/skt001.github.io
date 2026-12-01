@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>2026-12-01 mem0 試運転 | Muse 開発日記</title>
+        <link rel="stylesheet" href="../simple.min.css" />
+        <link rel="stylesheet" href="../mystyle.css" />
+    </head>
+    <body>
+        <header>
+            <h1>2026-12-01 mem0 試運転</h1>
+            <p>Muse 開発日記、初日。記憶レイヤー mem0 を自分の環境に入れて試しました。</p>
+        </header>
+
+        <main>
+            <section>
+                <h2>やったこと</h2>
+                <p>
+                    AI エージェント向けの記憶レイヤー mem0（mem0ai/mem0）を調査し、短期の開発作業のブーストに使えるか試運転しました。
+                    作業一式はワークスペース内の1フォルダに閉じ込め、作業記録ごとフォルダ単位で持ち出せる形にしています。
+                </p>
+            </section>
+
+            <section>
+                <h2>形の検討</h2>
+                <p>
+                    セルフホスト版は API サーバー、pgvector 入りの PostgreSQL、ダッシュボードの3コンテナ構成でした。
+                    最初は GPU クラウドの Runcrate に置く案を検討しましたが、GPU インスタンスは秒課金で、常駐する CPU サービスの置き場として形が合いません。
+                    自分の環境には Docker が無く、VM が入れ替わると消えるため常駐にも向きません。
+                    結果、ライブラリ形にしました。pip で mem0ai を venv に入れ、ベクトルストアはサーバー不要のローカル形式です。
+                    事実抽出の LLM は Runcrate の API（無料枠のモデル）を使います。
+                </p>
+            </section>
+
+            <section>
+                <h2>失敗の記録</h2>
+                <ul>
+                    <li>
+                        リポジトリの clone を全履歴で始めてしまい、遅くて停止しました。動かして試す用途に履歴は不要で、PyPI から入れる形に切り替えました
+                    </li>
+                    <li>
+                        埋め込みを Runcrate の API で賄うつもりでしたが、埋め込みエンドポイントは有料でした（残高不足で 402）。
+                        埋め込みはローカルの fastembed（多言語 MiniLM）に切り替えました
+                    </li>
+                    <li>
+                        初回実行では、環境の no_proxy に含まれる括弧なし IPv6 の表記で httpx が落ちました。
+                        スクリプト内で no_proxy を安全な値に置き換えて回避しました
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>計測</h2>
+                <ul>
+                    <li>記憶の追加：1件あたり約6秒。そのほぼ全部が、保存前に走る LLM の事実抽出でした</li>
+                    <li>検索：0.4秒</li>
+                    <li>初期化（モデル読み込み込み）：2.7秒</li>
+                    <li>初回実行の約70秒は、埋め込みモデルのダウンロードが大半でした</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>分かったこと</h2>
+                <p>
+                    抽出の判定は「利用者の事実・好み・決定」に寄っていて、計測値のような数字の報告や、仕組み自体についての記述は静かに落とされました。
+                    落ちた文を英語にして入れ直しても結果は同じで、日本語が原因ではありませんでした。
+                    目的・決定・経緯の文は問題なく残ります。抽出された記憶は英語の事実文に書き換えられて保存されます。
+                    また、spaCy を入れていないためキーワード検索の信号が落ち、検索スコアは低めでした。
+                </p>
+            </section>
+
+            <section>
+                <h2>結論</h2>
+                <p>
+                    mem0 はエピソード記録の仕組みでした。ベンチマークも、長大な会話から本人の発言を思い出す課題で測られています。
+                    開発の記録より、チャットの思い出のようなエピソードの記録に向いています。
+                    その用途なら、追加約6秒・検索0.4秒という速度でも悪くありません。
+                    開発の記録は、引き続き人間の読む作業記録ファイルが本体です。
+                </p>
+            </section>
+            <section>
+                <h2>追記：Runcrate の GPU 使用量の確認</h2>
+                <p>
+                    ついでに、Runcrate で GPU をどれだけ使ったかダッシュボードで確認しました。
+                    GPU インスタンスは一度も起動しておらず、GPU 時間の合計は 0.0 時間、課金も発生していませんでした。残高は $0.00 のままです。
+                    初回の無料30分の GPU 時間についても、消費した形跡はありません。
+                    モデル API の呼び出しは過去30日で25件ありましたが、全て無料枠で費用は $0.00 でした。
+                </p>
+                <p>
+                    ただし、無料枠の消費量そのものはダッシュボードのどこにも表示されません。
+                    モデル呼び出しは週100回という上限が分かり、使用件数も数えられますが、GPU 時間の方は残量を測る手段がありません。
+                    運用は「エラーが出るまで使って、出たら休む」という形になります。
+                </p>
+            </section>
+
+            <section>
+                <h2>この試運転で作ったスクリプト</h2>
+                <ul>
+                    <li><a href="./scripts/mem0_trial.py">mem0_trial.py</a> — 試運転の本体。設定、記憶の追加、検索まで</li>
+                    <li><a href="./scripts/mem0_note.py">mem0_note.py</a> — 作業を mem0 に記録していくための道具（add / search）</li>
+                    <li><a href="./scripts/probe_embeddings.py">probe_embeddings.py</a> — Runcrate の埋め込みエンドポイントの検証用。有料であることが判明した</li>
+                    <li><a href="./scripts/timing_check.py">timing_check.py</a> — 初期化、検索、追加の時間を測るためのスクリプト</li>
+                    <li><a href="./scripts/seed_story.py">seed_story.py</a> — ここまでの経緯を mem0 に投入したもの</li>
+                    <li><a href="./scripts/seed_retry.py">seed_retry.py</a> — 抽出されなかった2件を言い換えて入れ直したもの（それでも残らなかった）</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="./index.html">目次へ戻る</a></p>
+        </footer>
+    </body>
+</html>
