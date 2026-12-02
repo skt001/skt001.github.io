@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>skt001 - Cloudflare</title>
+        <link rel="stylesheet" href="../simple.min.css" />
+        <link rel="stylesheet" href="../mystyle.css" />
+        <script src="../copy.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>Cloudflare</h1>
+            <p>Cloudflare Workers を使ったツールと公開手順。</p>
+            <p><a href="../">トップページに戻る</a></p>
+        </header>
+
+        <main>
+            <section>
+                <h2>デモ</h2>
+                <ul>
+                    <li>
+                        <a href="../demo/counter/">ASCII Counter</a> —
+                        Cloudflare Worker へのリクエスト数を ASCII アートで表示
+                        （<a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener">ソース</a>）
+                    </li>
+                    <li>
+                        <a href="https://uploader.skt001.workers.dev/" target="_blank" rel="noopener">Simple Uploader</a> —
+                        Cloudflare Workers + D1 だけで動く日本語アップローダー
+                        （<a href="https://github.com/skt001/cloudflare-simple-uploader" target="_blank" rel="noopener">ソース</a> /
+                        <a href="https://github.com/skt001/cloudflare-simple-uploader/blob/main/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
+                    </li>
+                    <li>
+                        <a href="https://2ch.skt001.workers.dev/" target="_blank" rel="noopener">Simple 2ch</a> —
+                        Cloudflare Workers + D1 だけで動く 2ch 形式の1スレッド掲示板
+                        （<a href="https://github.com/skt001/cloudflare-simple-2ch" target="_blank" rel="noopener">ソース</a> /
+                        <a href="https://github.com/skt001/cloudflare-simple-2ch/blob/main/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>公開リポジトリ一覧</h2>
+
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener"
+                            >cloudflare-simple-counter</a
+                        >
+                    </h3>
+                    <p>
+                        Cloudflare Workers + Durable Objects のリクエスト数カウンターと、数値を 8x8 ピクセルフォントの
+                        ASCII アート画像で表示する静的ページ。MIT ライセンス。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / Durable Objects</small></p>
+                    <p><a href="../demo/counter/">▶ デモページを開く</a></p>
+                    <pre><code>$ cd worker
+$ npx wrangler deploy</code></pre>
+                </article>
+
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare-simple-uploader" target="_blank" rel="noopener"
+                            >cloudflare-simple-uploader</a
+                        >
+                    </h3>
+                    <p>
+                        Cloudflare Workers と D1 だけで動く日本語のアップローダー。1ファイル100MiB、ダウンロードパスワード・削除キー、
+                        FTP 風の対話 CLI（Python 標準ライブラリのみ）付き。MIT ライセンス。
+                    </p>
+                    <p>
+                        アプリ本体に管理画面はなく、D1へのSQL
+                        （<a href="https://github.com/skt001/cloudflare-simple-uploader/blob/main/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
+                        または別途導入する cloudflare-simple-admin で運用管理できます。
+                    </p>
+                    <p><small>JavaScript / Python / Cloudflare Workers / D1</small></p>
+                    <p><a href="https://uploader.skt001.workers.dev/" target="_blank" rel="noopener">▶ デモページを開く</a></p>
+                    <pre><code>$ python3 uploader.py --help
+usage: uploader.py [-h] [--url URL] {list,put,get,delete} ...
+
+Cloudflare uploader API client
+
+positional arguments:
+  {list,put,get,delete}
+
+options:
+  -h, --help            show this help message and exit
+  --url URL             Uploader origin, e.g. https://example.workers.dev
+                        (default: $UPLOADER_URL,
+                        ~/.config/uploader/config.json, ~/.uploader)</code></pre>
+                </article>
+
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare-simple-2ch" target="_blank" rel="noopener"
+                            >cloudflare-simple-2ch</a
+                        >
+                    </h3>
+                    <p>
+                        Cloudflare Workers と D1 だけで動く、2ch 形式の1スレッド限定掲示板。HTML・dat（Shift_JIS）・JSON API の
+                        3つのインターフェースが同じ投稿データを参照し、専用ブラウザからの投稿にも対応します。MIT ライセンス。
+                    </p>
+                    <p>
+                        アプリ本体に管理画面はなく、D1へのSQL
+                        （<a href="https://github.com/skt001/cloudflare-simple-2ch/blob/main/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
+                        または別途導入する cloudflare-simple-admin で運用管理できます。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / D1</small></p>
+                    <p><a href="https://2ch.skt001.workers.dev/" target="_blank" rel="noopener">▶ デモページを開く</a></p>
+                </article>
+
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare-simple-admin" target="_blank" rel="noopener"
+                            >cloudflare-simple-admin</a
+                        >
+                    </h3>
+                    <p>
+                        cloudflare-simple-uploader と cloudflare-simple-2ch の運用をまとめて行う、
+                        GUI 管理用 Cloudflare Worker。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / D1</small></p>
+                </article>
+            </section>
+
+            <section>
+                <h2>GitHub リポジトリを Cloudflare で公開する手順（無料枠）</h2>
+                <p>
+                    GitHub 上の静的サイト（HTML / CSS / JS）を、Cloudflare Pages や Workers でも無料で公開できます。
+                    以下の手順で登録すると、<code>*.pages.dev</code> や <code>*.workers.dev</code> の URL
+                    が発行され、GitHub Pages と並行して配信できます。
+                </p>
+
+                <h3>1. Cloudflare Pages で静的サイトを公開する</h3>
+                <ol>
+                    <li>
+                        Cloudflare ダッシュボードにログイン → <strong>Workers & Pages</strong> → <strong>Create</strong>
+                    </li>
+                    <li><strong>Pages</strong> を選び、GitHub リポジトリを接続する</li>
+                    <li>
+                        設定例（ビルド不要の静的サイトの場合）：
+                        <ul>
+                            <li>Production branch: <code>main</code>（またはデフォルトブランチ）</li>
+                            <li>Build command: 空欄でOK</li>
+                            <li>Build output directory: <code>/</code>（リポジトリルート）</li>
+                        </ul>
+                    </li>
+                    <li>Deploy すると <code>https://プロジェクト名.pages.dev</code> のような URL が発行される</li>
+                </ol>
+                <p>
+                    これで GitHub Pages と同じ内容が Cloudflare 側でも公開されます。両方が同時に動いても衝突しません。
+                </p>
+
+                <h3>2. ASCII Counter Worker を公開する</h3>
+                <p>
+                    ASCII Counter Worker は、アクセス数を数えるための小さな API です。URL に GET リクエストが届くたびに
+                    カウントを1増やし、更新後の数値だけをプレーンテキストで返します。カウントは SQLite
+                    ストレージを使う Durable Object に保存されるため、別のリクエストでも引き継がれます。
+                    ただし数えているのは人やユニーク訪問者ではなくリクエストです。ページを再読み込みした場合や、
+                    同じ URL を複数回呼び出した場合も、そのたびに増加します。
+                </p>
+                <p>
+                    ソースは
+                    <a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener"
+                        >cloudflare-simple-counter</a
+                    >
+                    にあります。Node.js と <code>npx</code> を用意し、リポジトリを取得して <code>worker/</code>
+                    をデプロイします。
+                </p>
+                <pre><code>git clone https://github.com/skt001/cloudflare-simple-counter.git
+cd cloudflare-simple-counter/worker
+npx wrangler login
+npx wrangler deploy</code></pre>
+                <p>
+                    デプロイ後に表示される <code>https://counter.&lt;サブドメイン&gt;.workers.dev/</code>
+                    の URL が、カウンター API です。表示ページ側は、リポジトリ直下の <code>config.example.js</code> を
+                    <code>config.js</code> にコピーし、この URL に書き換えて使います。詳しくはリポジトリの
+                    <code>README.md</code> と <code>worker/README.md</code> を参照してください。
+                </p>
+
+                <h3>3. Worker からカウント数値を取得する</h3>
+                <p>
+                    Worker の URL に GET リクエストを送ると、カウントが1増え、その数値がプレーンテキストで返ります。
+                    下の入力欄には、このサイトで使っている Worker の URL が入っています。ボタンを押すとリクエストが送られ、
+                    返ってきたカウント数値を確認できます。呼び出すたびにカウントが増える点に注意してください。
+                </p>
+                <p>
+                    <label
+                        >Worker URL:
+                        <input
+                            type="url"
+                            id="worker-url"
+                            value="https://counter.skt001.workers.dev/"
+                            size="48"
+                    /></label>
+                </p>
+                <p><button type="button" onclick="callWorker()">カウント数値を取得</button></p>
+                <pre id="worker-result">ここにカウント数値が表示されます</pre>
+            </section>
+
+            <section>
+                <h2>補足・注意</h2>
+                <ul>
+                    <li>GitHub Pages と Cloudflare は同じリポジトリをソースにしても独立して動きます。</li>
+                    <li>
+                        Workers の無料枠には1日あたりのリクエスト上限があります。個人・小規模な用途では通常十分です。
+                    </li>
+                    <li>
+                        Counter Worker はこのページから呼び出せるよう、クロスオリジンの GET リクエストを許可しています。
+                        URL を知っていれば誰でもリクエストでき、そのたびにカウントが増えます。
+                    </li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="../">トップページに戻る</a></p>
+        </footer>
+
+        <script>
+            async function callWorker() {
+                const workerUrl = document.getElementById("worker-url").value.trim();
+                const resultEl = document.getElementById("worker-result");
+
+                if (!workerUrl) {
+                    resultEl.textContent = "Worker の URL を入力してください。";
+                    return;
+                }
+
+                resultEl.textContent = "呼び出し中…";
+                try {
+                    const res = await fetch(new URL(workerUrl));
+                    const count = await res.text();
+                    if (!res.ok || !/^\d+$/.test(count)) {
+                        throw new Error(`数値を取得できませんでした (HTTP ${res.status}): ${count}`);
+                    }
+                    resultEl.textContent = count;
+                } catch (err) {
+                    resultEl.textContent =
+                        "エラー: " + err.message + "\n\nWorker URL、デプロイ状態、CORS 設定を確認してください。";
+                }
+            }
+        </script>
+    </body>
+</html>
