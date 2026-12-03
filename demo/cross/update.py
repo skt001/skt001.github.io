@@ -66,6 +66,9 @@ def main():
             if not kind:
                 continue
             full = os.path.join(dirpath, name)
+            if os.path.islink(full):
+                skipped_links.append(full)
+                continue
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             items.append({"path": rel, "kind": kind, "ext": ext})
 
