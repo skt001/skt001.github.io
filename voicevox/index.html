@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>skt001 - VOICEVOX</title>
+        <link rel="stylesheet" href="../simple.min.css" />
+        <link rel="stylesheet" href="../mystyle.css" />
+        <script src="../copy.js"></script>
+    </head>
+    <body>
+        <header>
+            <nav aria-label="サイト内ナビゲーション">
+                <a href="../">トップ</a>
+                <a href="../cloudflare/">Cloudflare</a>
+                <a href="../ukagaka/">伺か</a>
+                <a href="./" aria-current="page">VOICEVOX</a>
+                <a href="https://www.skt001.workers.dev/muse/">Muse</a>
+            </nav>
+            <h1>VOICEVOX</h1>
+            <p>テキスト読み上げソフトウェア VOICEVOX で作成した音声サンプル。</p>
+        </header>
+
+        <main>
+            <section>
+                <h2>VOICEVOX について</h2>
+                <p>
+                    VOICEVOX は、無料で使える中品質なテキスト読み上げソフトウェアです。
+                    商用・非商用問わず無料で、イントネーションの詳細な調整ができることが特徴です。
+                </p>
+                <p>
+                    公式サイト:
+                    <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>
+                </p>
+            </section>
+
+            <section>
+                <h2>エディターとエンジンの違い</h2>
+                <p>
+                    VOICEVOX は、エディター、エンジン、コアの 3 つのモジュールで構成されています。
+                    エディターはエンジンを参照し、エンジンはコアを参照しています。
+                    このうち、人が普段触るのがエディターで、合成の窓口になるのがエンジンです。
+                </p>
+                <article>
+                    <h3>エディター</h3>
+                    <p>
+                        GUI を表示するためのモジュールで、アプリケーションの形で提供されています。
+                        テキストの入力、話者とスタイルの選択、イントネーションの調整、音声の書き出しを画面上で行います。
+                        TypeScript、Electron、Vue で構成されています。
+                    </p>
+                </article>
+                <article>
+                    <h3>エンジン</h3>
+                    <p>
+                        テキスト音声合成 API を公開するためのモジュールで、Web サーバーの形で提供されています。
+                        プログラムから HTTP リクエストを送ると、合成された音声が返ります。
+                        Python、FastAPI、OpenJTalk で構成され、実際の合成計算はコアが担います。
+                    </p>
+                </article>
+                <p>
+                    各モジュールは独立して使えます。
+                    画面で作る場合はエディター、他のプログラムから呼び出す場合はエンジン、という使い分けになります。
+                </p>
+            </section>
+
+            <section>
+                <h2>実際に作成してみた</h2>
+                <p>
+                    収録されている全キャラクターの全スタイルで音声を作成し、mp3 に変換して voice フォルダに置きました。
+                </p>
+                <ul>
+                    <li>キャラクター: 44 種</li>
+                    <li>スタイル: 128 種 (style_id 0 から 127 まで一通り)</li>
+                    <li>形式: mp3、24 kHz、モノラル</li>
+                    <li>容量: 合計 約 3.0 MB、再生時間の合計 約 13 分</li>
+                    <li>ファイル名: 連番_キャラクター名_スタイル名_style_id.mp3</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>サンプルボイス</h2>
+                <p>各音声へのダウンロードリンクです。リンク先の利用については、末尾のライセンス表記に従ってください。もち子さんは規約の都合でリンクを掲載していません。</p>
+                <h3>四国めたん</h3>
+                <ul>
+                    <li><a href="voice/001_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_2.mp3" download>ノーマル (style_id 2)</a></li>
+                    <li><a href="voice/002_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%81%82%E3%81%BE%E3%81%82%E3%81%BE_0.mp3" download>あまあま (style_id 0)</a></li>
+                    <li><a href="voice/003_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%83%84%E3%83%B3%E3%83%84%E3%83%B3_6.mp3" download>ツンツン (style_id 6)</a></li>
+                    <li><a href="voice/004_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%BC_4.mp3" download>セクシー (style_id 4)</a></li>
+                    <li><a href="voice/005_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_36.mp3" download>ささやき (style_id 36)</a></li>
+                    <li><a href="voice/006_%E5%9B%9B%E5%9B%BD%E3%82%81%E3%81%9F%E3%82%93_%E3%83%92%E3%82%BD%E3%83%92%E3%82%BD_37.mp3" download>ヒソヒソ (style_id 37)</a></li>
+                </ul>
+                <h3>ずんだもん</h3>
+                <ul>
+                    <li><a href="voice/007_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_3.mp3" download>ノーマル (style_id 3)</a></li>
+                    <li><a href="voice/008_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%81%82%E3%81%BE%E3%81%82%E3%81%BE_1.mp3" download>あまあま (style_id 1)</a></li>
+                    <li><a href="voice/009_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%83%84%E3%83%B3%E3%83%84%E3%83%B3_7.mp3" download>ツンツン (style_id 7)</a></li>
+                    <li><a href="voice/010_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%BC_5.mp3" download>セクシー (style_id 5)</a></li>
+                    <li><a href="voice/011_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_22.mp3" download>ささやき (style_id 22)</a></li>
+                    <li><a href="voice/012_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%83%92%E3%82%BD%E3%83%92%E3%82%BD_38.mp3" download>ヒソヒソ (style_id 38)</a></li>
+                    <li><a href="voice/013_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%83%98%E3%83%AD%E3%83%98%E3%83%AD_75.mp3" download>ヘロヘロ (style_id 75)</a></li>
+                    <li><a href="voice/014_%E3%81%9A%E3%82%93%E3%81%A0%E3%82%82%E3%82%93_%E3%81%AA%E3%81%BF%E3%81%A0%E3%82%81_76.mp3" download>なみだめ (style_id 76)</a></li>
+                </ul>
+                <h3>春日部つむぎ</h3>
+                <ul>
+                    <li><a href="voice/015_%E6%98%A5%E6%97%A5%E9%83%A8%E3%81%A4%E3%82%80%E3%81%8E_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_8.mp3" download>ノーマル (style_id 8)</a></li>
+                </ul>
+                <h3>雨晴はう</h3>
+                <ul>
+                    <li><a href="voice/016_%E9%9B%A8%E6%99%B4%E3%81%AF%E3%81%86_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_10.mp3" download>ノーマル (style_id 10)</a></li>
+                </ul>
+                <h3>波音リツ</h3>
+                <ul>
+                    <li><a href="voice/017_%E6%B3%A2%E9%9F%B3%E3%83%AA%E3%83%84_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_9.mp3" download>ノーマル (style_id 9)</a></li>
+                    <li><a href="voice/018_%E6%B3%A2%E9%9F%B3%E3%83%AA%E3%83%84_%E3%82%AF%E3%82%A4%E3%83%BC%E3%83%B3_65.mp3" download>クイーン (style_id 65)</a></li>
+                </ul>
+                <h3>玄野武宏</h3>
+                <ul>
+                    <li><a href="voice/019_%E7%8E%84%E9%87%8E%E6%AD%A6%E5%AE%8F_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_11.mp3" download>ノーマル (style_id 11)</a></li>
+                    <li><a href="voice/020_%E7%8E%84%E9%87%8E%E6%AD%A6%E5%AE%8F_%E5%96%9C%E3%81%B3_39.mp3" download>喜び (style_id 39)</a></li>
+                    <li><a href="voice/021_%E7%8E%84%E9%87%8E%E6%AD%A6%E5%AE%8F_%E3%83%84%E3%83%B3%E3%82%AE%E3%83%AC_40.mp3" download>ツンギレ (style_id 40)</a></li>
+                    <li><a href="voice/022_%E7%8E%84%E9%87%8E%E6%AD%A6%E5%AE%8F_%E6%82%B2%E3%81%97%E3%81%BF_41.mp3" download>悲しみ (style_id 41)</a></li>
+                </ul>
+                <h3>白上虎太郎</h3>
+                <ul>
+                    <li><a href="voice/023_%E7%99%BD%E4%B8%8A%E8%99%8E%E5%A4%AA%E9%83%8E_%E3%81%B5%E3%81%A4%E3%81%86_12.mp3" download>ふつう (style_id 12)</a></li>
+                    <li><a href="voice/024_%E7%99%BD%E4%B8%8A%E8%99%8E%E5%A4%AA%E9%83%8E_%E3%82%8F%E3%83%BC%E3%81%84_32.mp3" download>わーい (style_id 32)</a></li>
+                    <li><a href="voice/025_%E7%99%BD%E4%B8%8A%E8%99%8E%E5%A4%AA%E9%83%8E_%E3%81%B3%E3%81%8F%E3%81%B3%E3%81%8F_33.mp3" download>びくびく (style_id 33)</a></li>
+                    <li><a href="voice/026_%E7%99%BD%E4%B8%8A%E8%99%8E%E5%A4%AA%E9%83%8E_%E3%81%8A%E3%81%93_34.mp3" download>おこ (style_id 34)</a></li>
+                    <li><a href="voice/027_%E7%99%BD%E4%B8%8A%E8%99%8E%E5%A4%AA%E9%83%8E_%E3%81%B3%E3%81%88%E3%83%BC%E3%82%93_35.mp3" download>びえーん (style_id 35)</a></li>
+                </ul>
+                <h3>青山龍星</h3>
+                <ul>
+                    <li><a href="voice/028_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_13.mp3" download>ノーマル (style_id 13)</a></li>
+                    <li><a href="voice/029_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E7%86%B1%E8%A1%80_81.mp3" download>熱血 (style_id 81)</a></li>
+                    <li><a href="voice/030_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E4%B8%8D%E6%A9%9F%E5%AB%8C_82.mp3" download>不機嫌 (style_id 82)</a></li>
+                    <li><a href="voice/031_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E5%96%9C%E3%81%B3_83.mp3" download>喜び (style_id 83)</a></li>
+                    <li><a href="voice/032_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E3%81%97%E3%81%A3%E3%81%A8%E3%82%8A_84.mp3" download>しっとり (style_id 84)</a></li>
+                    <li><a href="voice/033_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E3%81%8B%E3%81%AA%E3%81%97%E3%81%BF_85.mp3" download>かなしみ (style_id 85)</a></li>
+                    <li><a href="voice/034_%E9%9D%92%E5%B1%B1%E9%BE%8D%E6%98%9F_%E5%9B%81%E3%81%8D_86.mp3" download>囁き (style_id 86)</a></li>
+                </ul>
+                <h3>冥鳴ひまり</h3>
+                <ul>
+                    <li><a href="voice/035_%E5%86%A5%E9%B3%B4%E3%81%B2%E3%81%BE%E3%82%8A_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_14.mp3" download>ノーマル (style_id 14)</a></li>
+                </ul>
+                <h3>九州そら</h3>
+                <ul>
+                    <li><a href="voice/036_%E4%B9%9D%E5%B7%9E%E3%81%9D%E3%82%89_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_16.mp3" download>ノーマル (style_id 16)</a></li>
+                    <li><a href="voice/037_%E4%B9%9D%E5%B7%9E%E3%81%9D%E3%82%89_%E3%81%82%E3%81%BE%E3%81%82%E3%81%BE_15.mp3" download>あまあま (style_id 15)</a></li>
+                    <li><a href="voice/038_%E4%B9%9D%E5%B7%9E%E3%81%9D%E3%82%89_%E3%83%84%E3%83%B3%E3%83%84%E3%83%B3_18.mp3" download>ツンツン (style_id 18)</a></li>
+                    <li><a href="voice/039_%E4%B9%9D%E5%B7%9E%E3%81%9D%E3%82%89_%E3%82%BB%E3%82%AF%E3%82%B7%E3%83%BC_17.mp3" download>セクシー (style_id 17)</a></li>
+                    <li><a href="voice/040_%E4%B9%9D%E5%B7%9E%E3%81%9D%E3%82%89_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_19.mp3" download>ささやき (style_id 19)</a></li>
+                </ul>
+                <h3>もち子さん</h3>
+                <ul>
+                    <li>ノーマル (style_id 20)</li>
+                    <li>セクシー／あん子 (style_id 66)</li>
+                    <li>泣き (style_id 77)</li>
+                    <li>怒り (style_id 78)</li>
+                    <li>喜び (style_id 79)</li>
+                    <li>のんびり (style_id 80)</li>
+                </ul>
+                <p>
+                    もち子さんの音声ライブラリは、音声作品・音声素材・ゲーム作品等を除いて利用可能な規約のため、
+                    このページではダウンロードリンクを掲載していません。
+                </p>
+                <h3>剣崎雌雄</h3>
+                <ul>
+                    <li><a href="voice/047_%E5%89%A3%E5%B4%8E%E9%9B%8C%E9%9B%84_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_21.mp3" download>ノーマル (style_id 21)</a></li>
+                </ul>
+                <h3>WhiteCUL</h3>
+                <ul>
+                    <li><a href="voice/048_WhiteCUL_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_23.mp3" download>ノーマル (style_id 23)</a></li>
+                    <li><a href="voice/049_WhiteCUL_%E3%81%9F%E3%81%AE%E3%81%97%E3%81%84_24.mp3" download>たのしい (style_id 24)</a></li>
+                    <li><a href="voice/050_WhiteCUL_%E3%81%8B%E3%81%AA%E3%81%97%E3%81%84_25.mp3" download>かなしい (style_id 25)</a></li>
+                    <li><a href="voice/051_WhiteCUL_%E3%81%B3%E3%81%88%E3%83%BC%E3%82%93_26.mp3" download>びえーん (style_id 26)</a></li>
+                </ul>
+                <h3>後鬼</h3>
+                <ul>
+                    <li><a href="voice/052_%E5%BE%8C%E9%AC%BC_%E4%BA%BA%E9%96%93ver_27.mp3" download>人間ver (style_id 27)</a></li>
+                    <li><a href="voice/053_%E5%BE%8C%E9%AC%BC_%E3%81%AC%E3%81%84%E3%81%90%E3%82%8B%E3%81%BFver_28.mp3" download>ぬいぐるみver (style_id 28)</a></li>
+                    <li><a href="voice/054_%E5%BE%8C%E9%AC%BC_%E4%BA%BA%E9%96%93%EF%BC%88%E6%80%92%E3%82%8A%EF%BC%89ver_87.mp3" download>人間（怒り）ver (style_id 87)</a></li>
+                    <li><a href="voice/055_%E5%BE%8C%E9%AC%BC_%E9%AC%BCver_88.mp3" download>鬼ver (style_id 88)</a></li>
+                </ul>
+                <h3>No.7</h3>
+                <ul>
+                    <li><a href="voice/056_No.7_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_29.mp3" download>ノーマル (style_id 29)</a></li>
+                    <li><a href="voice/057_No.7_%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9_30.mp3" download>アナウンス (style_id 30)</a></li>
+                    <li><a href="voice/058_No.7_%E8%AA%AD%E3%81%BF%E8%81%9E%E3%81%8B%E3%81%9B_31.mp3" download>読み聞かせ (style_id 31)</a></li>
+                </ul>
+                <h3>ちび式じい</h3>
+                <ul>
+                    <li><a href="voice/059_%E3%81%A1%E3%81%B3%E5%BC%8F%E3%81%98%E3%81%84_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_42.mp3" download>ノーマル (style_id 42)</a></li>
+                </ul>
+                <h3>櫻歌ミコ</h3>
+                <ul>
+                    <li><a href="voice/060_%E6%AB%BB%E6%AD%8C%E3%83%9F%E3%82%B3_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_43.mp3" download>ノーマル (style_id 43)</a></li>
+                    <li><a href="voice/061_%E6%AB%BB%E6%AD%8C%E3%83%9F%E3%82%B3_%E7%AC%AC%E4%BA%8C%E5%BD%A2%E6%85%8B_44.mp3" download>第二形態 (style_id 44)</a></li>
+                    <li><a href="voice/062_%E6%AB%BB%E6%AD%8C%E3%83%9F%E3%82%B3_%E3%83%AD%E3%83%AA_45.mp3" download>ロリ (style_id 45)</a></li>
+                </ul>
+                <h3>小夜_SAYO</h3>
+                <ul>
+                    <li><a href="voice/063_%E5%B0%8F%E5%A4%9C_SAYO_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_46.mp3" download>ノーマル (style_id 46)</a></li>
+                </ul>
+                <h3>ナースロボ＿タイプＴ</h3>
+                <ul>
+                    <li><a href="voice/064_%E3%83%8A%E3%83%BC%E3%82%B9%E3%83%AD%E3%83%9C%EF%BC%BF%E3%82%BF%E3%82%A4%E3%83%97%EF%BC%B4_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_47.mp3" download>ノーマル (style_id 47)</a></li>
+                    <li><a href="voice/065_%E3%83%8A%E3%83%BC%E3%82%B9%E3%83%AD%E3%83%9C%EF%BC%BF%E3%82%BF%E3%82%A4%E3%83%97%EF%BC%B4_%E6%A5%BD%E3%80%85_48.mp3" download>楽々 (style_id 48)</a></li>
+                    <li><a href="voice/066_%E3%83%8A%E3%83%BC%E3%82%B9%E3%83%AD%E3%83%9C%EF%BC%BF%E3%82%BF%E3%82%A4%E3%83%97%EF%BC%B4_%E6%81%90%E6%80%96_49.mp3" download>恐怖 (style_id 49)</a></li>
+                    <li><a href="voice/067_%E3%83%8A%E3%83%BC%E3%82%B9%E3%83%AD%E3%83%9C%EF%BC%BF%E3%82%BF%E3%82%A4%E3%83%97%EF%BC%B4_%E5%86%85%E7%B7%92%E8%A9%B1_50.mp3" download>内緒話 (style_id 50)</a></li>
+                </ul>
+                <h3>†聖騎士 紅桜†</h3>
+                <ul>
+                    <li><a href="voice/068_%E2%80%A0%E8%81%96%E9%A8%8E%E5%A3%AB%20%E7%B4%85%E6%A1%9C%E2%80%A0_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_51.mp3" download>ノーマル (style_id 51)</a></li>
+                </ul>
+                <h3>雀松朱司</h3>
+                <ul>
+                    <li><a href="voice/069_%E9%9B%80%E6%9D%BE%E6%9C%B1%E5%8F%B8_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_52.mp3" download>ノーマル (style_id 52)</a></li>
+                </ul>
+                <h3>麒ヶ島宗麟</h3>
+                <ul>
+                    <li><a href="voice/070_%E9%BA%92%E3%83%B6%E5%B3%B6%E5%AE%97%E9%BA%9F_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_53.mp3" download>ノーマル (style_id 53)</a></li>
+                </ul>
+                <h3>春歌ナナ</h3>
+                <ul>
+                    <li><a href="voice/071_%E6%98%A5%E6%AD%8C%E3%83%8A%E3%83%8A_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_54.mp3" download>ノーマル (style_id 54)</a></li>
+                </ul>
+                <h3>猫使アル</h3>
+                <ul>
+                    <li><a href="voice/072_%E7%8C%AB%E4%BD%BF%E3%82%A2%E3%83%AB_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_55.mp3" download>ノーマル (style_id 55)</a></li>
+                    <li><a href="voice/073_%E7%8C%AB%E4%BD%BF%E3%82%A2%E3%83%AB_%E3%81%8A%E3%81%A1%E3%81%A4%E3%81%8D_56.mp3" download>おちつき (style_id 56)</a></li>
+                    <li><a href="voice/074_%E7%8C%AB%E4%BD%BF%E3%82%A2%E3%83%AB_%E3%81%86%E3%81%8D%E3%81%86%E3%81%8D_57.mp3" download>うきうき (style_id 57)</a></li>
+                    <li><a href="voice/075_%E7%8C%AB%E4%BD%BF%E3%82%A2%E3%83%AB_%E3%81%A4%E3%82%88%E3%81%A4%E3%82%88_110.mp3" download>つよつよ (style_id 110)</a></li>
+                    <li><a href="voice/076_%E7%8C%AB%E4%BD%BF%E3%82%A2%E3%83%AB_%E3%81%B8%E3%82%8D%E3%81%B8%E3%82%8D_111.mp3" download>へろへろ (style_id 111)</a></li>
+                </ul>
+                <h3>猫使ビィ</h3>
+                <ul>
+                    <li><a href="voice/077_%E7%8C%AB%E4%BD%BF%E3%83%93%E3%82%A3_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_58.mp3" download>ノーマル (style_id 58)</a></li>
+                    <li><a href="voice/078_%E7%8C%AB%E4%BD%BF%E3%83%93%E3%82%A3_%E3%81%8A%E3%81%A1%E3%81%A4%E3%81%8D_59.mp3" download>おちつき (style_id 59)</a></li>
+                    <li><a href="voice/079_%E7%8C%AB%E4%BD%BF%E3%83%93%E3%82%A3_%E4%BA%BA%E8%A6%8B%E7%9F%A5%E3%82%8A_60.mp3" download>人見知り (style_id 60)</a></li>
+                    <li><a href="voice/080_%E7%8C%AB%E4%BD%BF%E3%83%93%E3%82%A3_%E3%81%A4%E3%82%88%E3%81%A4%E3%82%88_112.mp3" download>つよつよ (style_id 112)</a></li>
+                </ul>
+                <h3>中国うさぎ</h3>
+                <ul>
+                    <li><a href="voice/081_%E4%B8%AD%E5%9B%BD%E3%81%86%E3%81%95%E3%81%8E_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_61.mp3" download>ノーマル (style_id 61)</a></li>
+                    <li><a href="voice/082_%E4%B8%AD%E5%9B%BD%E3%81%86%E3%81%95%E3%81%8E_%E3%81%8A%E3%81%A9%E3%82%8D%E3%81%8D_62.mp3" download>おどろき (style_id 62)</a></li>
+                    <li><a href="voice/083_%E4%B8%AD%E5%9B%BD%E3%81%86%E3%81%95%E3%81%8E_%E3%81%93%E3%82%8F%E3%81%8C%E3%82%8A_63.mp3" download>こわがり (style_id 63)</a></li>
+                    <li><a href="voice/084_%E4%B8%AD%E5%9B%BD%E3%81%86%E3%81%95%E3%81%8E_%E3%81%B8%E3%82%8D%E3%81%B8%E3%82%8D_64.mp3" download>へろへろ (style_id 64)</a></li>
+                </ul>
+                <h3>栗田まろん</h3>
+                <ul>
+                    <li><a href="voice/085_%E6%A0%97%E7%94%B0%E3%81%BE%E3%82%8D%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_67.mp3" download>ノーマル (style_id 67)</a></li>
+                </ul>
+                <h3>あいえるたん</h3>
+                <ul>
+                    <li><a href="voice/086_%E3%81%82%E3%81%84%E3%81%88%E3%82%8B%E3%81%9F%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_68.mp3" download>ノーマル (style_id 68)</a></li>
+                </ul>
+                <h3>満別花丸</h3>
+                <ul>
+                    <li><a href="voice/087_%E6%BA%80%E5%88%A5%E8%8A%B1%E4%B8%B8_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_69.mp3" download>ノーマル (style_id 69)</a></li>
+                    <li><a href="voice/088_%E6%BA%80%E5%88%A5%E8%8A%B1%E4%B8%B8_%E5%85%83%E6%B0%97_70.mp3" download>元気 (style_id 70)</a></li>
+                    <li><a href="voice/089_%E6%BA%80%E5%88%A5%E8%8A%B1%E4%B8%B8_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_71.mp3" download>ささやき (style_id 71)</a></li>
+                    <li><a href="voice/090_%E6%BA%80%E5%88%A5%E8%8A%B1%E4%B8%B8_%E3%81%B6%E3%82%8A%E3%81%A3%E5%AD%90_72.mp3" download>ぶりっ子 (style_id 72)</a></li>
+                    <li><a href="voice/091_%E6%BA%80%E5%88%A5%E8%8A%B1%E4%B8%B8_%E3%83%9C%E3%83%BC%E3%82%A4_73.mp3" download>ボーイ (style_id 73)</a></li>
+                </ul>
+                <h3>琴詠ニア</h3>
+                <ul>
+                    <li><a href="voice/092_%E7%90%B4%E8%A9%A0%E3%83%8B%E3%82%A2_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_74.mp3" download>ノーマル (style_id 74)</a></li>
+                </ul>
+                <h3>Voidoll</h3>
+                <ul>
+                    <li><a href="voice/093_Voidoll_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_89.mp3" download>ノーマル (style_id 89)</a></li>
+                </ul>
+                <h3>ぞん子</h3>
+                <ul>
+                    <li><a href="voice/094_%E3%81%9E%E3%82%93%E5%AD%90_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_90.mp3" download>ノーマル (style_id 90)</a></li>
+                    <li><a href="voice/095_%E3%81%9E%E3%82%93%E5%AD%90_%E4%BD%8E%E8%A1%80%E5%9C%A7_91.mp3" download>低血圧 (style_id 91)</a></li>
+                    <li><a href="voice/096_%E3%81%9E%E3%82%93%E5%AD%90_%E8%A6%9A%E9%86%92_92.mp3" download>覚醒 (style_id 92)</a></li>
+                    <li><a href="voice/097_%E3%81%9E%E3%82%93%E5%AD%90_%E5%AE%9F%E6%B3%81%E9%A2%A8_93.mp3" download>実況風 (style_id 93)</a></li>
+                </ul>
+                <h3>中部つるぎ</h3>
+                <ul>
+                    <li><a href="voice/098_%E4%B8%AD%E9%83%A8%E3%81%A4%E3%82%8B%E3%81%8E_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_94.mp3" download>ノーマル (style_id 94)</a></li>
+                    <li><a href="voice/099_%E4%B8%AD%E9%83%A8%E3%81%A4%E3%82%8B%E3%81%8E_%E6%80%92%E3%82%8A_95.mp3" download>怒り (style_id 95)</a></li>
+                    <li><a href="voice/100_%E4%B8%AD%E9%83%A8%E3%81%A4%E3%82%8B%E3%81%8E_%E3%83%92%E3%82%BD%E3%83%92%E3%82%BD_96.mp3" download>ヒソヒソ (style_id 96)</a></li>
+                    <li><a href="voice/101_%E4%B8%AD%E9%83%A8%E3%81%A4%E3%82%8B%E3%81%8E_%E3%81%8A%E3%81%A9%E3%81%8A%E3%81%A9_97.mp3" download>おどおど (style_id 97)</a></li>
+                    <li><a href="voice/102_%E4%B8%AD%E9%83%A8%E3%81%A4%E3%82%8B%E3%81%8E_%E7%B5%B6%E6%9C%9B%E3%81%A8%E6%95%97%E5%8C%97_98.mp3" download>絶望と敗北 (style_id 98)</a></li>
+                </ul>
+                <h3>離途</h3>
+                <ul>
+                    <li><a href="voice/103_%E9%9B%A2%E9%80%94_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_99.mp3" download>ノーマル (style_id 99)</a></li>
+                    <li><a href="voice/104_%E9%9B%A2%E9%80%94_%E3%82%B7%E3%83%AA%E3%82%A2%E3%82%B9_101.mp3" download>シリアス (style_id 101)</a></li>
+                </ul>
+                <h3>黒沢冴白</h3>
+                <ul>
+                    <li><a href="voice/105_%E9%BB%92%E6%B2%A2%E5%86%B4%E7%99%BD_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_100.mp3" download>ノーマル (style_id 100)</a></li>
+                </ul>
+                <h3>ユーレイちゃん</h3>
+                <ul>
+                    <li><a href="voice/106_%E3%83%A6%E3%83%BC%E3%83%AC%E3%82%A4%E3%81%A1%E3%82%83%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_102.mp3" download>ノーマル (style_id 102)</a></li>
+                    <li><a href="voice/107_%E3%83%A6%E3%83%BC%E3%83%AC%E3%82%A4%E3%81%A1%E3%82%83%E3%82%93_%E7%94%98%E3%80%85_103.mp3" download>甘々 (style_id 103)</a></li>
+                    <li><a href="voice/108_%E3%83%A6%E3%83%BC%E3%83%AC%E3%82%A4%E3%81%A1%E3%82%83%E3%82%93_%E5%93%80%E3%81%97%E3%81%BF_104.mp3" download>哀しみ (style_id 104)</a></li>
+                    <li><a href="voice/109_%E3%83%A6%E3%83%BC%E3%83%AC%E3%82%A4%E3%81%A1%E3%82%83%E3%82%93_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_105.mp3" download>ささやき (style_id 105)</a></li>
+                    <li><a href="voice/110_%E3%83%A6%E3%83%BC%E3%83%AC%E3%82%A4%E3%81%A1%E3%82%83%E3%82%93_%E3%83%84%E3%82%AF%E3%83%A2%E3%81%A1%E3%82%83%E3%82%93_106.mp3" download>ツクモちゃん (style_id 106)</a></li>
+                </ul>
+                <h3>東北ずん子</h3>
+                <ul>
+                    <li><a href="voice/111_%E6%9D%B1%E5%8C%97%E3%81%9A%E3%82%93%E5%AD%90_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_107.mp3" download>ノーマル (style_id 107)</a></li>
+                </ul>
+                <h3>東北きりたん</h3>
+                <ul>
+                    <li><a href="voice/112_%E6%9D%B1%E5%8C%97%E3%81%8D%E3%82%8A%E3%81%9F%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_108.mp3" download>ノーマル (style_id 108)</a></li>
+                </ul>
+                <h3>東北イタコ</h3>
+                <ul>
+                    <li><a href="voice/113_%E6%9D%B1%E5%8C%97%E3%82%A4%E3%82%BF%E3%82%B3_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_109.mp3" download>ノーマル (style_id 109)</a></li>
+                </ul>
+                <h3>あんこもん</h3>
+                <ul>
+                    <li><a href="voice/114_%E3%81%82%E3%82%93%E3%81%93%E3%82%82%E3%82%93_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_113.mp3" download>ノーマル (style_id 113)</a></li>
+                    <li><a href="voice/115_%E3%81%82%E3%82%93%E3%81%93%E3%82%82%E3%82%93_%E3%81%A4%E3%82%88%E3%81%A4%E3%82%88_114.mp3" download>つよつよ (style_id 114)</a></li>
+                    <li><a href="voice/116_%E3%81%82%E3%82%93%E3%81%93%E3%82%82%E3%82%93_%E3%82%88%E3%82%8F%E3%82%88%E3%82%8F_115.mp3" download>よわよわ (style_id 115)</a></li>
+                    <li><a href="voice/117_%E3%81%82%E3%82%93%E3%81%93%E3%82%82%E3%82%93_%E3%81%91%E3%81%A0%E3%82%8B%E3%81%92_116.mp3" download>けだるげ (style_id 116)</a></li>
+                    <li><a href="voice/118_%E3%81%82%E3%82%93%E3%81%93%E3%82%82%E3%82%93_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_117.mp3" download>ささやき (style_id 117)</a></li>
+                </ul>
+                <h3>夜語トバリ</h3>
+                <ul>
+                    <li><a href="voice/119_%E5%A4%9C%E8%AA%9E%E3%83%88%E3%83%90%E3%83%AA_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_118.mp3" download>ノーマル (style_id 118)</a></li>
+                    <li><a href="voice/120_%E5%A4%9C%E8%AA%9E%E3%83%88%E3%83%90%E3%83%AA_%E6%98%8E%E3%82%8B%E3%81%84_119.mp3" download>明るい (style_id 119)</a></li>
+                    <li><a href="voice/121_%E5%A4%9C%E8%AA%9E%E3%83%88%E3%83%90%E3%83%AA_%E5%93%80%E3%81%97%E3%81%BF_120.mp3" download>哀しみ (style_id 120)</a></li>
+                    <li><a href="voice/122_%E5%A4%9C%E8%AA%9E%E3%83%88%E3%83%90%E3%83%AA_%E5%91%86%E3%82%8C_121.mp3" download>呆れ (style_id 121)</a></li>
+                </ul>
+                <h3>暁記ミタマ</h3>
+                <ul>
+                    <li><a href="voice/123_%E6%9A%81%E8%A8%98%E3%83%9F%E3%82%BF%E3%83%9E_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_122.mp3" download>ノーマル (style_id 122)</a></li>
+                    <li><a href="voice/124_%E6%9A%81%E8%A8%98%E3%83%9F%E3%82%BF%E3%83%9E_%E6%80%92%E3%82%8A_123.mp3" download>怒り (style_id 123)</a></li>
+                    <li><a href="voice/125_%E6%9A%81%E8%A8%98%E3%83%9F%E3%82%BF%E3%83%9E_%E5%93%80%E3%81%97%E3%81%BF_124.mp3" download>哀しみ (style_id 124)</a></li>
+                    <li><a href="voice/126_%E6%9A%81%E8%A8%98%E3%83%9F%E3%82%BF%E3%83%9E_%E3%81%95%E3%81%95%E3%82%84%E3%81%8D_125.mp3" download>ささやき (style_id 125)</a></li>
+                </ul>
+                <h3>里石ユカ</h3>
+                <ul>
+                    <li><a href="voice/127_%E9%87%8C%E7%9F%B3%E3%83%A6%E3%82%AB_%E3%81%A4%E3%81%BC%E3%81%BF_126.mp3" download>つぼみ (style_id 126)</a></li>
+                </ul>
+                <h3>ブイブイ・コバコ</h3>
+                <ul>
+                    <li><a href="voice/128_%E3%83%96%E3%82%A4%E3%83%96%E3%82%A4%E3%83%BB%E3%82%B3%E3%83%90%E3%82%B3_%E3%83%8E%E3%83%BC%E3%83%9E%E3%83%AB_127.mp3" download>ノーマル (style_id 127)</a></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>ライセンス表記</h2>
+                <p>このページの音声は VOICEVOX で作成しました。使用した音声ライブラリは次のとおりです。</p>
+                <p>
+                    VOICEVOX:四国めたん<br />
+                    VOICEVOX:ずんだもん<br />
+                    VOICEVOX:春日部つむぎ<br />
+                    VOICEVOX:雨晴はう<br />
+                    VOICEVOX:波音リツ<br />
+                    VOICEVOX:玄野武宏<br />
+                    VOICEVOX:白上虎太郎<br />
+                    VOICEVOX:青山龍星<br />
+                    VOICEVOX:冥鳴ひまり<br />
+                    VOICEVOX:九州そら<br />
+                    VOICEVOX:もち子(cv 明日葉よもぎ)<br />
+                    VOICEVOX:剣崎雌雄<br />
+                    VOICEVOX:WhiteCUL<br />
+                    VOICEVOX:後鬼<br />
+                    VOICEVOX:No.7<br />
+                    VOICEVOX:ちび式じい<br />
+                    VOICEVOX:櫻歌ミコ<br />
+                    VOICEVOX:小夜/SAYO<br />
+                    VOICEVOX:ナースロボ＿タイプＴ<br />
+                    VOICEVOX:†聖騎士 紅桜†<br />
+                    VOICEVOX:雀松朱司<br />
+                    VOICEVOX:麒ヶ島宗麟<br />
+                    VOICEVOX:春歌ナナ<br />
+                    VOICEVOX:猫使アル<br />
+                    VOICEVOX:猫使ビィ<br />
+                    VOICEVOX:中国うさぎ<br />
+                    VOICEVOX:栗田まろん<br />
+                    VOICEVOX:あいえるたん<br />
+                    VOICEVOX:満別花丸<br />
+                    VOICEVOX:琴詠ニア<br />
+                    VOICEVOX:Voidoll(CV:丹下桜)<br />
+                    VOICEVOX:ぞん子<br />
+                    VOICEVOX:中部つるぎ<br />
+                    VOICEVOX:離途<br />
+                    VOICEVOX:黒沢冴白<br />
+                    VOICEVOX:ユーレイちゃん(CV:神崎零)<br />
+                    VOICEVOX:東北ずん子<br />
+                    VOICEVOX:東北きりたん<br />
+                    VOICEVOX:東北イタコ<br />
+                    VOICEVOX:あんこもん<br />
+                    VOICEVOX:夜語トバリ<br />
+                    VOICEVOX:暁記ミタマ<br />
+                    VOICEVOX:里石ユカ（つぼみ）<br />
+                    VOICEVOX:ブイブイ・コバコ
+                </p>
+                <p>
+                    VOICEVOX の利用規約:
+                    <a href="https://voicevox.hiroshiba.jp/term/" target="_blank" rel="noopener">https://voicevox.hiroshiba.jp/term/</a>
+                </p>
+                <ul>
+                    <li>作成された音声を利用する際は、各音声ライブラリの規約に従ってください。</li>
+                    <li>
+                        作成された音声の利用を他者に許諾する際は、当該他者に対し、各音声ライブラリの規約の遵守と、
+                        同じ義務付けを次の利用者へも課すことを義務付けてください。
+                    </li>
+                    <li>キャラクターごとに条件が異なる場合があります。用途に応じて各音声ライブラリの規約を確認してください。</li>
+                </ul>
+                <p>条件の異なるキャラクターは次のとおりです。</p>
+                <ul>
+                    <li>もち子さん: 音声作品・音声素材・ゲーム作品等を除いて利用可能です。企業が携わる形で利用する場合は、もちぞら模型店への事前確認が必要です。</li>
+                    <li>No.7: 非商用 (同人利用や配信による収入は可) で利用可能です。その他の商用利用は、No.7 製作委員会への事前確認が必要です。</li>
+                    <li>ユーレイちゃん: 非商用 (同人利用や配信による収入は可) で利用可能です。その他の商用利用は、ユーステラへの事前確認が必要です。</li>
+                    <li>青山龍星: 企業が携わる形で利用する場合は、ななはぴへの事前確認が必要です。</li>
+                    <li>後鬼: 企業が携わる形で利用する場合は、鬼っ子ハンターついなちゃんプロジェクトへの事前確認が必要です。</li>
+                    <li>Voidoll: 法人による利用の場合は、個別の問い合わせが必要です。</li>
+                    <li>ぞん子: 商用利用の場合は、個別の問い合わせが必要です。</li>
+                </ul>
+                <p>
+                    音声ライブラリ利用規約の一覧:
+                    <a href="https://github.com/VOICEVOX/voicevox_vvm/blob/main/TERMS.txt" target="_blank" rel="noopener">VOICEVOX 音声モデル利用規約と音声ライブラリ利用規約</a>
+                </p>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="../">トップページに戻る</a></p>
+        </footer>
+    </body>
+</html>
