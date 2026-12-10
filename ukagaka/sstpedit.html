@@ -167,6 +167,7 @@ table.keys td{border-bottom:1px solid var(--line);padding:3px 4px}
 <p>1. 左のパレットからタグを入れます。テキスト部品はその場で書き換えられます。タグ部品はクリックで引数を編集します。ドラッグで並び替えます。<br>
 2. 右の設定で SSTP リクエストを確認し、「送信」で SSP へ POST します。<br>
 3. 送信できないときは、SSP が起動中か、ポートが合うか、ブラウザの接続エラーかを確認します。生の SSTP として使いたい場合は .sstp ファイルを保存して、SSTP クライアントや nc 等で送れます。</p>
+<p>編集内容と送信設定はブラウザ（localStorage）に自動保存され、開き直すと復元されます。初期のサンプルに戻したいときは「全部消す」で消してから、サンプル脚本のボタンを押してください。</p>
 <p>仕様の要点: SSTP over HTTP は HTTP ボディに SSTP リクエストをそのまま入れ、Content-Type は text/plain です。宛先は <code>http://localhost:9801/api/sstp/v1</code> です。HTTP の状態コードは成功でもエラーでも 200 になる場合があるため、本文の SSTP の状態行で判定します。Origin が localhost でない場合は強制的にリモート扱いとなり、使えるタグとメソッドに制約がかかります。このページを localhost から配信し、SecurityLevel に local を付けると緩和されます（UKADOC「SSTP over HTTP」）。</p>
 <p>さくらスクリプトの要点: バックスラッシュをそのまま表示したい場合は二重にします。スクリプトは <code>\e</code> で終わるのが基本です。タグの多くはスクリプト終了まで有効です（UKADOC「さくらスクリプトのエスケープ」「さくらスクリプトの寿命」）。Script ヘッダの中に実際の改行は入れられないため、このエディタは改行を除去して警告します。</p>
 <p>出典: UKADOC project「UKADOC」 https://ukatech.shillest.net/ukadoc-spec/ （ライセンス CC BY 4.0）。SSTP の詳細は同リファレンスの「規格 / SSTP/1.x」を参照してください。</p>
