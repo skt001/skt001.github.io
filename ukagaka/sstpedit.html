@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>さくらスクリプト タグエディタ / SSTP over HTTP</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --ink:#2b2620; --sub:#7a6f5f;
+  --line:#ddd3c0; --accent:#b3541e; --accent2:#0f766e; --chip:#fdeeda;
+  --chip-line:#e3b06a; --tagbg:#20313d; --tagink:#ffe9c4; --err:#b91c1c; --ok:#15803d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI","Hiragino Kaku Gothic ProN",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#2b2620;color:#fdeeda;padding:12px 16px}
+header h1{font-size:18px;margin:0 0 4px}
+header p{margin:0;font-size:12px;color:#cbbfa8}
+main{display:grid;grid-template-columns:250px 1fr 340px;gap:12px;padding:12px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:220px 1fr} #right{grid-column:1/-1}}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.panel h2{font-size:13px;margin:2px 0 8px;color:var(--accent)}
+.panel h3{font-size:12px;margin:10px 0 4px;color:var(--sub)}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font-size:12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:8px 14px}
+button.teal{background:var(--accent2);color:#fff;border-color:var(--accent2);font-weight:700}
+button.danger{color:var(--err)}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:13px;background:#fff;font-family:inherit}
+textarea{width:100%}
+label{font-size:12px;color:var(--sub);display:block;margin:6px 0 2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.grow{flex:1 1 auto!important;min-width:0}
+.palette button{display:block;width:100%;text-align:left;margin:0 0 4px;font-family:ui-monospace,monospace;font-size:12px}
+.palette button small{color:var(--sub);font-family:inherit}
+#editor{min-height:220px;border:1px dashed var(--chip-line);border-radius:8px;padding:10px;background:#fff}
+#editor:empty::after{content:"タグパレットからタグを入れるか、下の生テキストから読み込んでください。";color:var(--sub);font-size:13px}
+.seg{display:inline-block;vertical-align:top;margin:0 3px 6px 0;border-radius:7px;position:relative}
+.seg.text{background:var(--chip);border:1px solid var(--chip-line);padding:2px}
+.seg.text textarea{border:0;background:transparent;resize:both;min-width:60px;padding:2px 4px;font-size:14px}
+.seg.tagchip{background:var(--tagbg);color:var(--tagink);border:1px solid #0e1a22;padding:3px 7px;font-family:ui-monospace,monospace;font-size:12px;cursor:grab}
+.seg.tagchip.sel{outline:2px solid var(--accent)}
+.seg .mini{font-size:10px;padding:1px 5px;margin-left:4px;border-radius:4px}
+.seg.dragging{opacity:.4}
+.seg.dragover{outline:2px dashed var(--accent2)}
+#params{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#params .prow{display:flex;gap:6px;align-items:center;margin:4px 0}
+#params .prow label{margin:0;width:110px;flex:0 0 auto}
+#params input{flex:1;min-width:0;font-family:ui-monospace,monospace}
+pre#sstpPreview,#rawOut{background:#1c2226;color:#d8e2c9;border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+#response{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;min-height:60px;word-break:break-all}
+.ok{color:var(--ok)} .err{color:var(--err)} .warn{color:#b45309}
+.chk{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--ink);margin:3px 0}
+.chk input{margin:0}
+.help{font-size:12px;line-height:1.7;color:#4a4236}
+.help code{background:#efe7d6;padding:0 4px;border-radius:4px}
+table.keys{border-collapse:collapse;font-size:12px;width:100%}
+table.keys td{border-bottom:1px solid var(--line);padding:3px 4px}
+.meta{font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+<h1>さくらスクリプト リッチテキスト・タグエディタ</h1>
+<p>部品（テキストとタグ）を並べて編集します。／ 送信は SSTP over HTTP（POST http://localhost:9801/api/sstp/v1）です。／ 仕様出典: UKADOC project「UKADOC」（CC BY 4.0）</p>
+</header>
+<main>
+<section class="panel" id="left">
+<h2>タグパレット</h2>
+<div class="meta">クリックで挿入します。入れたタグは中央でクリックすると引数を編集できます。</div>
+<div id="palette"></div>
+<h3>サンプル脚本</h3>
+<div class="row">
+<button data-sample="hello">あいさつ</button>
+<button data-sample="choice">選択肢</button>
+<button data-sample="font">書式つき</button>
+</div>
+</section>
+<section class="panel" id="center">
+<h2>編集エリア（部品の並び）</h2>
+<div id="editor"></div>
+<div class="row" style="margin-top:8px">
+<button id="addText">テキストを追加</button>
+<button id="undoBtn">元に戻す</button>
+<button id="clearBtn" class="danger">全部消す</button>
+<span class="meta" id="stats"></span>
+</div>
+<div id="params"><span class="meta">タグ部品を選ぶと、ここに引数フォームが出ます。</span></div>
+<h2 style="margin-top:14px">生のさくらスクリプト</h2>
+<textarea id="rawIn" rows="4" spellcheck="false"></textarea>
+<div class="row" style="margin-top:6px">
+<button id="loadRaw" class="teal">生テキストから読み込む</button>
+<button id="copyRaw">脚本をコピー</button>
+<span class="meta">表示専用（編集内容は自動で同期します）</span>
+</div>
+<pre id="rawOut"></pre>
+<div id="warnings" class="help"></div>
+</section>
+<section class="panel" id="right">
+<h2>SSTP 送信設定</h2>
+<label>メソッド</label>
+<select id="method" class="grow" style="width:100%">
+<option value="SEND" selected>SEND（Script または Event）</option>
+<option value="NOTIFY">NOTIFY（SEND と同一処理）</option>
+<option value="COMMUNICATE">COMMUNICATE（Sentence）</option>
+<option value="EXECUTE">EXECUTE（Command で情報取得）</option>
+</select>
+<label>送信先ホスト</label>
+<input id="host" value="localhost" style="width:45%">
+<label>ポート</label>
+<input id="port" value="9801" style="width:45%">
+<label>SSTP バージョン</label>
+<select id="version"><option>1.4</option><option>1.3</option><option>1.2</option><option>1.1</option><option>1.0</option></select>
+<label>Sender</label>
+<input id="sender" value="SakuraTagEditor" style="width:100%">
+<div id="scriptFields">
+<label>Event（任意。指定時は Reference を送ります）</label>
+<input id="event" placeholder="OnExternalEvent" style="width:100%">
+<label>Reference（1行に1つ。Reference0 から順）</label>
+<textarea id="refs" rows="3"></textarea>
+<label>Ghost（対象ゴースト名。空なら起動中）</label>
+<input id="ghost" style="width:100%">
+<label>IfGhost（ゴースト別脚本。空ならなし）</label>
+<input id="ifghost" placeholder="まゆら" style="width:100%">
+<label>SecurityLevel</label>
+<select id="seclevel"><option value="">（指定なし）</option><option value="local">local</option><option value="external">external</option></select>
+<label>Option（カンマ区切り）</label>
+<div>
+<label class="chk"><input type="checkbox" class="opt" value="notranslate"> notranslate</label>
+<label class="chk"><input type="checkbox" class="opt" value="nobreak"> nobreak（割り込まず次へ）</label>
+<label class="chk"><input type="checkbox" class="opt" value="nodescript"> nodescript</label>
+<label class="chk"><input type="checkbox" class="opt" value="strict"> strict（エラー記録）</label>
+<label class="chk"><input type="checkbox" class="opt" value="notify"> notify</label>
+</div>
+</div>
+<div id="commFields" style="display:none">
+<label>Sentence（コミュニケート文）</label>
+<textarea id="sentence" rows="3"></textarea>
+</div>
+<div id="execFields" style="display:none">
+<label>Command</label>
+<input id="command" value="GetVersion" style="width:100%">
+<div class="row" style="margin-top:4px">
+<button data-cmd="GetVersion">GetVersion</button>
+<button data-cmd="GetName">GetName</button>
+<button data-cmd="GetGhostName">GetGhostName</button>
+<button data-cmd="GetShellName">GetShellName</button>
+</div>
+</div>
+<h3>送信リクエスト（CRLF）プレビュー</h3>
+<pre id="sstpPreview"></pre>
+<div class="row">
+<button id="sendBtn" class="primary">SSTP over HTTP で送信</button>
+<button id="copySstp">コピー</button>
+<button id="dlSstp">.sstp ファイル保存</button>
+</div>
+<div class="meta" id="byteinfo" style="margin-top:4px"></div>
+<h3>応答</h3>
+<div id="response">まだ送信していません。</div>
+</section>
+</main>
+<section class="panel help" style="margin:0 12px 12px">
+<h2>使い方と注意（UKADOC 準拠）</h2>
+<p>1. 左のパレットからタグを入れます。テキスト部品はその場で書き換えられます。タグ部品はクリックで引数を編集します。ドラッグで並び替えます。<br>
+2. 右の設定で SSTP リクエストを確認し、「送信」で SSP へ POST します。<br>
+3. 送信できないときは、SSP が起動中か、ポートが合うか、ブラウザの接続エラーかを確認します。生の SSTP として使いたい場合は .sstp ファイルを保存して、SSTP クライアントや nc 等で送れます。</p>
+<p>仕様の要点: SSTP over HTTP は HTTP ボディに SSTP リクエストをそのまま入れ、Content-Type は text/plain です。宛先は <code>http://localhost:9801/api/sstp/v1</code> です。HTTP の状態コードは成功でもエラーでも 200 になる場合があるため、本文の SSTP の状態行で判定します。Origin が localhost でない場合は強制的にリモート扱いとなり、使えるタグとメソッドに制約がかかります。このページを localhost から配信し、SecurityLevel に local を付けると緩和されます（UKADOC「SSTP over HTTP」）。</p>
+<p>さくらスクリプトの要点: バックスラッシュをそのまま表示したい場合は二重にします。スクリプトは <code>\e</code> で終わるのが基本です。タグの多くはスクリプト終了まで有効です（UKADOC「さくらスクリプトのエスケープ」「さくらスクリプトの寿命」）。Script ヘッダの中に実際の改行は入れられないため、このエディタは改行を除去して警告します。</p>
+<p>出典: UKADOC project「UKADOC」 https://ukatech.shillest.net/ukadoc-spec/ （ライセンス CC BY 4.0）。SSTP の詳細は同リファレンスの「規格 / SSTP/1.x」を参照してください。</p>
+<table class="keys">
+<tr><td>主なステータス</td><td>200 OK 正常（返り値あり）／ 204 No Content 正常（返り値なし）／ 400 Bad Request 不備有り／ 404 Not Found ゴースト不在／ 409 Conflict 割り込み禁止・処理中／ 420 Refuse 受信拒否</td></tr>
+<tr><td>Option</td><td>notranslate トランスレートしない／ nobreak 終わるまで待つ／ nodescript SSTP 表示を無効化／ strict 解釈失敗を記録</td></tr>
+</table>
+</section>
+<script>
+"use strict";
+/* タグ定義: template 中の {名前} が引数フォームになります。仕様は UKADOC のさくらスクリプト章に準拠します。 */
+const TAGS=[
+ {g:"スコープ",label:"\\0 本体側",tpl:"\\0"},
+ {g:"スコープ",label:"\\1 相方側",tpl:"\\1"},
+ {g:"スコープ",label:"\\p[ID]",tpl:"\\p[{ID}]"},
+ {g:"サーフェス",label:"\\s[ID]",tpl:"\\s[{ID}]"},
+ {g:"サーフェス",label:"\\i[ID] アニメ",tpl:"\\i[{ID}]"},
+ {g:"サーフェス",label:"\\i[ID,wait]",tpl:"\\i[{ID},wait]"},
+ {g:"サーフェス",label:"anim stop",tpl:"\\![anim,stop,{ID}]"},
+ {g:"サーフェス",label:"anim clear",tpl:"\\![anim,clear,{ID}]"},
+ {g:"バルーン",label:"\\b[ID]",tpl:"\\b[{ID}]"},
+ {g:"バルーン",label:"\\_b[画像,x,y]",tpl:"\\_b[{ファイルパス},{x},{y}]"},
+ {g:"改行・位置",label:"\\n 改行",tpl:"\\n"},
+ {g:"改行・位置",label:"\\n[half] 半行",tpl:"\\n[half]"},
+ {g:"改行・位置",label:"\\c 画面クリア",tpl:"\\c"},
+ {g:"改行・位置",label:"\\_l[x,y] 位置",tpl:"\\_l[{x},{y}]"},
+ {g:"改行・位置",label:"\\C 全消去",tpl:"\\C"},
+ {g:"フォント",label:"色 \\f[color]",tpl:"\\f[color,{色指定}]"},
+ {g:"フォント",label:"高さ \\f[height]",tpl:"\\f[height,{数値}]"},
+ {g:"フォント",label:"名前 \\f[name]",tpl:"\\f[name,{フォント名}]"},
+ {g:"フォント",label:"寄せ \\f[align]",tpl:"\\f[align,{left}]"},
+ {g:"フォント",label:"太字 \\f[bold]",tpl:"\\f[bold,true]"},
+ {g:"フォント",label:"斜体 \\f[italic]",tpl:"\\f[italic,true]"},
+ {g:"フォント",label:"既定に戻す",tpl:"\\f[default]"},
+ {g:"フォント",label:"無効化",tpl:"\\f[disable]"},
+ {g:"ウェイト",label:"\\w 時間",tpl:"\\w{時間}"},
+ {g:"ウェイト",label:"\\_w[時間]",tpl:"\\_w[{時間}]"},
+ {g:"ウェイト",label:"\\__w[時間]",tpl:"\\__w[{時間}]"},
+ {g:"ウェイト",label:"\\t 割り込み禁止",tpl:"\\t"},
+ {g:"選択肢",label:"\\q[題,ID]",tpl:"\\q[{タイトル},{ID}]"},
+ {g:"選択肢",label:"\\q[題,OnID]",tpl:"\\q[{タイトル},{OnID値}]"},
+ {g:"選択肢",label:"\\* ラベル",tpl:"\\*"},
+ {g:"終了・制御",label:"\\e 終了",tpl:"\\e"},
+ {g:"終了・制御",label:"\\- 改行待ち",tpl:"\\-"},
+ {g:"終了・制御",label:"\\![*] 強制再生",tpl:"\\![*]"},
+ {g:"実行系 \\![...]",label:"raise",tpl:"\\![raise,{イベント名},{Reference0}]"},
+ {g:"実行系 \\![...]",label:"notify",tpl:"\\![notify,{イベント名},{Reference0}]"},
+ {g:"実行系 \\![...]",label:"embed",tpl:"\\![embed,{イベント名}]"},
+ {g:"実行系 \\![...]",label:"open,browser",tpl:"\\![open,browser,{URL}]"},
+ {g:"実行系 \\![...]",label:"open,explorer",tpl:"\\![open,explorer,{ファイル}]"},
+ {g:"実行系 \\![...]",label:"execute,http-get",tpl:"\\![execute,http-get,{URL}]"},
+ {g:"実行系 \\![...]",label:"sound,play",tpl:"\\![sound,play,{ファイル名}]"},
+ {g:"実行系 \\![...]",label:"set,scaling",tpl:"\\![set,scaling,{倍率}]"},
+ {g:"実行系 \\![...]",label:"自由入力 \\![...]",tpl:"\\![{コマンド}]"},
+ {g:"環境変数 %",label:"%selfname",tpl:"%selfname"},
+ {g:"環境変数 %",label:"%username",tpl:"%username"},
+ {g:"環境変数 %",label:"%month / %day",tpl:"%month"},
+ {g:"環境変数 %",label:"%hour / %minute",tpl:"%hour"},
+];
+const SAMPLES={
+ hello:"\\h\\s[0]こんにちは！\\w10\\u\\s[10]今日もいい天気ですね。\\n\\h\\s[5]テスト送信です。\\e",
+ choice:"\\0\\s[0]どちらにしますか？\\n\\q[はい,yes]\\q[いいえ,no]\\e",
+ font:"\\0\\s[0]\\f[color,255,0,0]\\f[height,40]赤くて大きい文字\\f[default]\\n普通の文字です。\\e"
+};
+/* 書式は {名前} を置換してタグ文字列を作ります */
+function fillTpl(tpl,vals){
+  let i=0;
+  return tpl.replace(/\{([^}]+)\}/g,function(m,name){ return (vals && vals[name]!=null)?vals[name]:""; });
+}
+function tplParams(tpl){
+  const out=[]; const re=/\{([^}]+)\}/g; let m;
+  while((m=re.exec(tpl))){ out.push(m[1]); }
+  return out;
+}
+/* さくらスクリプト解析: テキスト部品とタグ部品に分解します */
+const TAG_RE=/\\!\[.*?\[[^\]]*\]|\\!\[[^\]]*\]|\\![^\s\\]{0,60}|\\(?:__w|_w|_b|_l|_n|_q|_s|_a|_!|_\?|__q|__c|__t|__v|_u|_m|_V|_v)?[a-zA-Z0-9+\-*]?\d*(?:\[[^\]]*\])?|%[a-zA-Z][a-zA-Z0-9]*/g;
+function parseScript(s){
+  const segs=[]; let last=0; let m; TAG_RE.lastIndex=0;
+  function pushText(t){ if(t) segs.push({type:"text",text:t}); }
+  while((m=TAG_RE.exec(s))){
+    if(m.index>last) pushText(s.slice(last,m.index));
+    const raw=m[0];
+    /* 二重バックスラッシュは表示用の文字として扱います */
+    if(raw==="\\\\"){ pushText("\\"); }
+    else segs.push({type:"tag",raw:raw});
+    last=m.index+raw.length;
+    if(raw.length===0){ TAG_RE.lastIndex++; }
+  }
+  if(last<s.length) pushText(s.slice(last));
+  return segs;
+}
+function serialize(segs){
+  return segs.map(function(sg){ return sg.type==="text"?sg.text:sg.raw; }).join("");
+}
+/* 状態 */
+let segments=[]; let selected=-1; let history=[];
+const $=function(id){return document.getElementById(id);};
+function snapshot(){ history.push(JSON.stringify(segments)); if(history.length>60) history.shift(); }
+function setSegments(segs,record){
+  if(record!==false) snapshot();
+  segments=segs; selected=-1; render();
+}
+function defaultValsFor(raw){
+  /* 既存タグから引数を取り出し、フォーム初期値にします */
+  const lb=raw.indexOf("["), rb=raw.lastIndexOf("]");
+  const vals={};
+  if(lb>=0 && rb>lb){
+    const inner=raw.slice(lb+1,rb);
+    const parts=splitArgs(inner);
+    parts.forEach(function(p,i){ vals["arg"+i]=p; });
+  } else {
+    const m=raw.match(/\\w(\d+)$/); if(m) vals["arg0"]=m[1];
+  }
+  return vals;
+}
+function splitArgs(inner){
+  const out=[]; let cur="",q=false;
+  for(let i=0;i<inner.length;i++){
+    const ch=inner[i];
+    if(q){ if(ch==='"'){ if(inner[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"'){ q=true; }
+    else if(ch===","){ out.push(cur); cur=""; }
+    else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+function rebuildTag(raw,argVals){
+  const lb=raw.indexOf("[");
+  if(lb>=0){
+    const head=raw.slice(0,lb+1);
+    const tail=raw.slice(raw.lastIndexOf("]"));
+    const parts=Object.keys(argVals).sort().map(function(k){return argVals[k];});
+    return head+parts.join(",")+tail;
+  }
+  if(/^\\w\d*$/.test(raw)) return "\\w"+(argVals["arg0"]||"");
+  return raw;
+}
+/* 画面描画 */
+function render(){
+  const ed=$("editor"); ed.innerHTML="";
+  segments.forEach(function(sg,idx){
+    const wrap=document.createElement("span");
+    wrap.className="seg "+(sg.type==="text"?"text":"tagchip");
+    wrap.draggable=(sg.type==="tag"); wrap.dataset.idx=idx;
+    if(sg.type==="text"){
+      const ta=document.createElement("textarea");
+      ta.value=sg.text; ta.rows=1; ta.title="テキスト部品（編集できます）";
+      ta.addEventListener("input",function(){ sg.text=ta.value; syncOutputs(false); });
+      ta.addEventListener("change",function(){ saveLocal(); });
+      wrap.appendChild(ta);
+      const prev=document.createElement("button"); prev.className="mini"; prev.textContent="前へ"; prev.title="前へ移動";
+      prev.addEventListener("click",function(ev){ ev.stopPropagation(); if(idx>0){ snapshot(); const m=segments.splice(idx,1)[0]; segments.splice(idx-1,0,m); render(); } });
+      wrap.appendChild(prev);
+      const next=document.createElement("button"); next.className="mini"; next.textContent="後へ"; next.title="後へ移動";
+      next.addEventListener("click",function(ev){ ev.stopPropagation(); if(idx<segments.length-1){ snapshot(); const m=segments.splice(idx,1)[0]; segments.splice(idx+1,0,m); render(); } });
+      wrap.appendChild(next);
+    } else {
+      wrap.textContent=sg.raw;
+      if(idx===selected) wrap.classList.add("sel");
+      wrap.title="クリックで引数を編集／ドラッグで移動";
+      wrap.addEventListener("click",function(){ selected=idx; renderParams(); renderSelectionOnly(); });
+    }
+    const del=document.createElement("button"); del.className="mini"; del.textContent="×"; del.title="削除";
+    del.addEventListener("click",function(ev){ ev.stopPropagation(); snapshot(); segments.splice(idx,1); selected=-1; render(); });
+    wrap.appendChild(del);
+    wrap.addEventListener("dragstart",function(ev){ ev.dataTransfer.setData("text/plain",String(idx)); wrap.classList.add("dragging"); });
+    wrap.addEventListener("dragend",function(){ wrap.classList.remove("dragging"); });
+    wrap.addEventListener("dragover",function(ev){ ev.preventDefault(); wrap.classList.add("dragover"); });
+    wrap.addEventListener("dragleave",function(){ wrap.classList.remove("dragover"); });
+    wrap.addEventListener("drop",function(ev){
+      ev.preventDefault(); wrap.classList.remove("dragover");
+      const from=parseInt(ev.dataTransfer.getData("text/plain"),10);
+      if(isNaN(from)||from===idx) return;
+      snapshot(); const moved=segments.splice(from,1)[0];
+      const to=from<idx?idx-1:idx; segments.splice(to,0,moved);
+      selected=to; render();
+    });
+    ed.appendChild(wrap);
+  });
+  syncOutputs(false);
+}
+function renderSelectionOnly(){
+  const chips=$("editor").querySelectorAll(".seg.tagchip");
+  chips.forEach(function(c){ c.classList.toggle("sel",parseInt(c.dataset.idx,10)===selected); });
+}
+function renderParams(){
+  const box=$("params"); box.innerHTML="";
+  if(selected<0||!segments[selected]||segments[selected].type!=="tag"){
+    box.innerHTML='<span class="meta">タグ部品を選ぶと、ここに引数フォームが出ます。</span>'; return;
+  }
+  const sg=segments[selected]; const vals=defaultValsFor(sg.raw);
+  const keys=Object.keys(vals).sort();
+  const title=document.createElement("div"); title.className="meta";
+  title.textContent="選択中のタグ: "+sg.raw; box.appendChild(title);
+  if(keys.length===0){ const p=document.createElement("div"); p.className="meta"; p.textContent="引数のないタグです。"; box.appendChild(p); }
+  keys.forEach(function(k){
+    const row=document.createElement("div"); row.className="prow";
+    const lab=document.createElement("label"); lab.textContent="引数 "+(parseInt(k.slice(3),10)+1); row.appendChild(lab);
+    const inp=document.createElement("input"); inp.value=vals[k];
+    inp.addEventListener("input",function(){
+      const now={}; Object.keys(vals).forEach(function(kk){ now[kk]=vals[kk]; }); now[k]=inp.value;
+      /* 現在のフォーム値から組み直します */
+      const curVals={};
+      box.querySelectorAll("input").forEach(function(el,i){ curVals["arg"+i]=el.value; });
+      sg.raw=rebuildTag(sg.raw,curVals);
+      title.textContent="選択中のタグ: "+sg.raw;
+      syncOutputs(false); updateChipText();
+    });
+    row.appendChild(inp); box.appendChild(row);
+  });
+  const hint=document.createElement("div"); hint.className="meta";
+  hint.textContent="引数は左から順です。カンマで区切ります。文字列にカンマを含む場合は引用符で囲む仕様があります（UKADOC 参照）。";
+  box.appendChild(hint);
+}
+function updateChipText(){
+  const chips=$("editor").querySelectorAll(".seg.tagchip");
+  chips.forEach(function(c){ const i=parseInt(c.dataset.idx,10); if(segments[i]) c.firstChild.textContent=segments[i].raw; });
+}
+function currentScript(){ return serialize(segments); }
+function validate(s){
+  const warns=[];
+  if(!s) warns.push("脚本が空です。");
+  if(/[\r\n]/.test(s)) warns.push("実際の改行が含まれています。SSTP の Script ヘッダでは改行は使えません。エディタ側で除去します。");
+  if(s && s.indexOf("\\e")<0) warns.push("終了タグ \\e がありません。付け忘れに注意してください。");
+  const opens=(s.match(/\[/g)||[]).length, closes=(s.match(/\]/g)||[]).length;
+  if(opens!==closes) warns.push("角括弧の数が合いません（開 "+opens+"、閉 "+closes+"）。");
+  if(/\\![^\[]*$/.test(s.replace(/\s+$/,""))) warns.push("\\![...] の閉じ括弧が足りない可能性があります。");
+  return warns;
+}
+function syncOutputs(record){
+  const s=currentScript();
+  $("rawIn").value=s; $("rawOut").textContent=s||"（空）";
+  const warns=validate(s);
+  $("warnings").innerHTML=warns.map(function(w){return '<div class="warn">警告: '+w+"</div>";}).join("");
+  const bytes=new TextEncoder().encode(s).length;
+  $("stats").textContent="部品 "+segments.length+" 個／ "+s.length+" 文字／ UTF-8 "+bytes+" バイト";
+  updateSstpPreview();
+  if(record!==false) saveLocal();
+}
+function saveLocal(){
+  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value})); }catch(e){}
+}
+function loadLocal(){
+  try{
+    const d=JSON.parse(localStorage.getItem("sakuraTagEditor")||"null");
+    if(d&&d.segs&&d.segs.length){ segments=d.segs; }
+    if(d){ if(d.method)$("method").value=d.method; if(d.event)$("event").value=d.event; if(d.sender)$("sender").value=d.sender; if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port; }
+  }catch(e){}
+}
+/* パレット構築 */
+function buildPalette(){
+  const pal=$("palette"); pal.innerHTML="";
+  let lastG="";
+  TAGS.forEach(function(t){
+    if(t.g!==lastG){ lastG=t.g; const h=document.createElement("h3"); h.textContent=t.g; pal.appendChild(h); }
+    const b=document.createElement("button");
+    b.innerHTML=""; b.textContent=t.label;
+    b.addEventListener("click",function(){ insertTag(t); });
+    pal.appendChild(b);
+  });
+}
+function insertTag(t){
+  snapshot();
+  const params=tplParams(t.tpl);
+  const vals={}; params.forEach(function(p){ vals[p]=suggestDefault(p); });
+  const raw=fillTpl(t.tpl,vals);
+  segments.push({type:"tag",raw:raw});
+  selected=segments.length-1;
+  render(); renderParams();
+}
+function suggestDefault(name){
+  const n=name.toLowerCase();
+  if(n.indexOf("id")>=0) return "0";
+  if(n==="x"||n==="y") return "0";
+  if(n.indexOf("時間")>=0) return "10";
+  if(n.indexOf("色")>=0) return "255,0,0";
+  if(n.indexOf("倍率")>=0) return "100";
+  if(n.indexOf("url")>=0) return "https://example.com/";
+  return "";
+}
+/* SSTP リクエスト構築（UKADOC 規格 SSTP/1.x、SEND/NOTIFY/COMMUNICATE/EXECUTE） */
+function sstpHeaderLine(s){ return String(s||"").replace(/[\r\n]+/g," "); }
+function buildSstp(){
+  const method=$("method").value;
+  const lines=[];
+  lines.push(method+" SSTP/"+$("version").value);
+  lines.push("Charset: UTF-8");
+  lines.push("Sender: "+sstpHeaderLine($("sender").value||"SakuraTagEditor"));
+  const script=currentScript().replace(/[\r\n]+/g,"");
+  const ghost=sstpHeaderLine($("ghost").value);
+  const sec=$("seclevel").value;
+  const opts=Array.prototype.map.call(document.querySelectorAll(".opt:checked"),function(c){return c.value;});
+  if(method==="EXECUTE"){
+    lines.push("Command: "+sstpHeaderLine($("command").value||"GetVersion"));
+  } else if(method==="COMMUNICATE"){
+    lines.push("Sentence: "+sstpHeaderLine($("sentence").value));
+  } else {
+    const ev=sstpHeaderLine($("event").value);
+    if(ev){
+      lines.push("Event: "+ev);
+      let ri=0; $("refs").value.split(/\r?\n/).forEach(function(r){ if(r.trim()!==""){ lines.push("Reference"+ri+": "+sstpHeaderLine(r)); ri++; } });
+    }
+    if(script||!ev){
+      lines.push("Script: "+script);
+      const ig=sstpHeaderLine($("ifghost").value);
+      if(ig){ lines.push("IfGhost: "+ig); lines.push("Script: "+script); }
+    }
+    if(ghost) lines.push("Ghost: "+ghost);
+  }
+  if(sec) lines.push("SecurityLevel: "+sec);
+  if(opts.length) lines.push("Option: "+opts.join(","));
+  return lines.join("\r\n")+"\r\n";
+}
+function updateSstpPreview(){
+  const t=buildSstp();
+  $("sstpPreview").textContent=t.replace(/\r\n/g,"\n");
+  const b=new TextEncoder().encode(t).length;
+  $("byteinfo").textContent="リクエスト UTF-8 "+b+" バイト（CRLF込み）。宛先: http://"+$("host").value+":"+ $("port").value+"/api/sstp/v1";
+  const m=$("method").value;
+  $("scriptFields").style.display=(m==="SEND"||m==="NOTIFY")?"":"none";
+  $("commFields").style.display=m==="COMMUNICATE"?"":"none";
+  $("execFields").style.display=m==="EXECUTE"?"":"none";
+}
+function setResponse(html,cls){ const r=$("response"); r.innerHTML=html; r.className=cls||""; }
+async function sendSstp(){
+  const host=($("host").value||"localhost").trim();
+  const port=($("port").value||"9801").trim();
+  const url="http://"+host+":"+port+"/api/sstp/v1";
+  const body=buildSstp();
+  setResponse("送信中: POST "+url+" …");
+  try{
+    const resp=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain"},body:body});
+    const text=await resp.text();
+    const first=text.split(/\r?\n/)[0];
+    const ok=/^SSTP\/[\d.]+ 2\d\d/.test(first);
+    setResponse('<span class="'+(ok?"ok":"err")+'">HTTP '+resp.status+" "+resp.statusText+"</span>\n"+text+"\n\n（判定は本文1行目の SSTP 状態行で行います。HTTP が 200 でも SSTP がエラーの場合があります）", ok?"ok":"err");
+  }catch(err){
+    setResponse('<span class="err">送信できませんでした。</span>\n'+String(err)+'\n\n確認すること: 1) SSP が起動しているか。 2) ホストとポート（既定 localhost:9801）が合うか。 3) このページを localhost から開いているか（Origin 制約）。 4) ブラウザのコンソールで CORS エラーや Mixed Content でないか。\n代替手段: 下の「.sstp ファイル保存」で保存し、SSTP クライアントで送れます。', "err");
+  }
+  saveLocal();
+}
+/* イベント */
+function init(){
+  buildPalette();
+  loadLocal();
+  if(!segments.length){ segments=parseScript(SAMPLES.hello); }
+  render();
+  $("addText").addEventListener("click",function(){ snapshot(); segments.push({type:"text",text:"ここに入力"}); render(); });
+  $("clearBtn").addEventListener("click",function(){ snapshot(); segments=[]; selected=-1; render(); renderParams(); });
+  $("undoBtn").addEventListener("click",function(){
+    if(!history.length) return;
+    segments=JSON.parse(history.pop()); selected=-1; render(); renderParams();
+  });
+  $("loadRaw").addEventListener("click",function(){
+    snapshot(); segments=parseScript($("rawIn").value); selected=-1; render(); renderParams();
+  });
+  $("rawIn").addEventListener("input",function(){ updateSstpPreview(); });
+  $("copyRaw").addEventListener("click",function(){ copyText(currentScript()); });
+  $("copySstp").addEventListener("click",function(){ copyText(buildSstp()); });
+  $("sendBtn").addEventListener("click",sendSstp);
+  $("dlSstp").addEventListener("click",function(){
+    const blob=new Blob([buildSstp()],{type:"text/plain;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="request.sstp";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  ["method","version","sender","event","refs","ghost","ifghost","seclevel","host","port","sentence","command"].forEach(function(id){
+    $(id).addEventListener("input",function(){ updateSstpPreview(); saveLocal(); });
+    $(id).addEventListener("change",function(){ updateSstpPreview(); saveLocal(); });
+  });
+  document.querySelectorAll(".opt").forEach(function(c){ c.addEventListener("change",updateSstpPreview); });
+  document.querySelectorAll("[data-cmd]").forEach(function(b){ b.addEventListener("click",function(){ $("command").value=b.dataset.cmd; updateSstpPreview(); }); });
+  document.querySelectorAll("[data-sample]").forEach(function(b){
+    b.addEventListener("click",function(){ snapshot(); segments=parseScript(SAMPLES[b.dataset.sample]||""); selected=-1; render(); renderParams(); });
+  });
+  updateSstpPreview(); syncOutputs(false);
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t); }
+  else{
+    const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");}catch(e){} ta.remove();
+  }
+  setResponse("コピーしました。\n"+t.slice(0,500));
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
+
+</body>
+</html>
