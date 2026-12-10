@@ -81,6 +81,11 @@ table.keys td{border-bottom:1px solid var(--line);padding:3px 4px}
 <h2>編集エリア（部品の並び）</h2>
 <div id="editor"></div>
 <div class="row" style="margin-top:8px">
+<button id="saveBtn" class="primary">保存</button>
+<button id="resetBtn" class="danger">リセット</button>
+<span class="meta" id="saveState"></span>
+</div>
+<div class="row" style="margin-top:8px">
 <button id="addText">テキストを追加</button>
 <button id="undoBtn">元に戻す</button>
 <button id="clearBtn" class="danger">全部消す</button>
@@ -167,7 +172,7 @@ table.keys td{border-bottom:1px solid var(--line);padding:3px 4px}
 <p>1. 左のパレットからタグを入れます。テキスト部品はその場で書き換えられます。タグ部品はクリックで引数を編集します。ドラッグで並び替えます。<br>
 2. 右の設定で SSTP リクエストを確認し、「送信」で SSP へ POST します。<br>
 3. 送信できないときは、SSP が起動中か、ポートが合うか、ブラウザの接続エラーかを確認します。生の SSTP として使いたい場合は .sstp ファイルを保存して、SSTP クライアントや nc 等で送れます。</p>
-<p>編集内容と送信設定はブラウザ（localStorage）に自動保存され、開き直すと復元されます。初期のサンプルに戻したいときは「全部消す」で消してから、サンプル脚本のボタンを押してください。</p>
+<p>編集内容と送信設定は自動保存されません。「保存」ボタンを押したときだけブラウザ（localStorage）に保存され、開き直すとその状態が復元されます。「リセット」で保存データを消して初期状態に戻せます。</p>
 <p>仕様の要点: SSTP over HTTP は HTTP ボディに SSTP リクエストをそのまま入れ、Content-Type は text/plain です。宛先は <code>http://localhost:9801/api/sstp/v1</code> です。HTTP の状態コードは成功でもエラーでも 200 になる場合があるため、本文の SSTP の状態行で判定します。Origin が localhost でない場合は強制的にリモート扱いとなり、使えるタグとメソッドに制約がかかります。このページを localhost から配信し、SecurityLevel に local を付けると緩和されます（UKADOC「SSTP over HTTP」）。</p>
 <p>さくらスクリプトの要点: バックスラッシュをそのまま表示したい場合は二重にします。スクリプトは <code>\e</code> で終わるのが基本です。タグの多くはスクリプト終了まで有効です（UKADOC「さくらスクリプトのエスケープ」「さくらスクリプトの寿命」）。Script ヘッダの中に実際の改行は入れられないため、このエディタは改行を除去して警告します。</p>
 <p>出典: UKADOC project「UKADOC」 https://ukatech.shillest.net/ukadoc-spec/ （ライセンス CC BY 4.0）。SSTP の詳細は同リファレンスの「規格 / SSTP/1.x」を参照してください。</p>
@@ -317,7 +322,6 @@ function render(){
       const ta=document.createElement("textarea");
       ta.value=sg.text; ta.rows=1; ta.title="テキスト部品（編集できます）";
       ta.addEventListener("input",function(){ sg.text=ta.value; syncOutputs(false); });
-      ta.addEventListener("change",function(){ saveLocal(); });
       wrap.appendChild(ta);
       const prev=document.createElement("button"); prev.className="mini"; prev.textContent="前へ"; prev.title="前へ移動";
       prev.addEventListener("click",function(ev){ ev.stopPropagation(); if(idx>0){ snapshot(); const m=segments.splice(idx,1)[0]; segments.splice(idx-1,0,m); render(); } });
@@ -409,19 +413,64 @@ function syncOutputs(record){
   const bytes=new TextEncoder().encode(s).length;
   $("stats").textContent="部品 "+segments.length+" 個／ "+s.length+" 文字／ UTF-8 "+bytes+" バイト";
   updateSstpPreview();
-  if(record!==false) saveLocal();
+  updateSaveState();
 }
-/* 保存形式の版。解析の直しなどで古い部品を持ち越したくないときは上げます（設定は引き継ぎ、編集内容だけ初期化されます）。 */
+/* 保存は明示的な操作です。自動保存はしません（壊した状態で上書きされると戻れなくなるため）。
+   保存形式の版。解析の直しなどで古い部品を持ち越したくないときは上げます（設定は引き継ぎ、編集内容だけ初期化されます）。 */
 const STORE_VER=2;
+let lastSavedJson=null;
+let savedAt=null;
+function collectState(){
+  return {ver:STORE_VER,segs:segments,method:$("method").value,version:$("version").value,
+    sender:$("sender").value,event:$("event").value,refs:$("refs").value,ghost:$("ghost").value,
+    ifghost:$("ifghost").value,ifghostScript:$("ifghostScript").value,seclevel:$("seclevel").value,
+    opts:Array.prototype.map.call(document.querySelectorAll(".opt:checked"),function(c){return c.value;}),
+    host:$("host").value,port:$("port").value,sentence:$("sentence").value,command:$("command").value};
+}
+function updateSaveState(){
+  const el=$("saveState"); if(!el) return;
+  if(lastSavedJson===null){ el.textContent="保存データなし（「保存」で保存されます）"; el.className="meta"; return; }
+  const dirty=JSON.stringify(collectState())!==lastSavedJson;
+  el.textContent=dirty?"未保存の変更があります":("保存済み"+(savedAt?" "+savedAt:""));
+  el.className="meta"+(dirty?" warn":"");
+}
 function saveLocal(){
-  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({ver:STORE_VER,segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value,ifghost:$("ifghost").value,ifghostScript:$("ifghostScript").value})); }catch(e){}
+  const st=collectState();
+  savedAt=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  st.savedAt=savedAt;
+  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify(st)); }catch(e){}
+  lastSavedJson=JSON.stringify(collectState());
+  updateSaveState();
 }
 function loadLocal(){
   try{
     const d=JSON.parse(localStorage.getItem("sakuraTagEditor")||"null");
     if(d&&d.ver===STORE_VER&&d.segs&&d.segs.length){ segments=parseScript(serialize(d.segs)); }
-    if(d){ if(d.method)$("method").value=d.method; if(d.event)$("event").value=d.event; if(d.sender)$("sender").value=d.sender; if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port; if(d.ifghost)$("ifghost").value=d.ifghost; if(d.ifghostScript)$("ifghostScript").value=d.ifghostScript; }
+    if(d){
+      if(d.method)$("method").value=d.method; if(d.version)$("version").value=d.version;
+      if(d.sender)$("sender").value=d.sender; if(d.event)$("event").value=d.event;
+      if(d.refs)$("refs").value=d.refs; if(d.ghost)$("ghost").value=d.ghost;
+      if(d.ifghost)$("ifghost").value=d.ifghost; if(d.ifghostScript)$("ifghostScript").value=d.ifghostScript;
+      if(d.seclevel!=null)$("seclevel").value=d.seclevel;
+      if(d.opts)document.querySelectorAll(".opt").forEach(function(c){ c.checked=d.opts.indexOf(c.value)>=0; });
+      if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port;
+      if(d.sentence)$("sentence").value=d.sentence; if(d.command)$("command").value=d.command;
+    }
+    if(d&&d.ver===STORE_VER){ savedAt=d.savedAt||null; lastSavedJson=JSON.stringify(collectState()); }
   }catch(e){}
+}
+function resetAll(){
+  if(!confirm("保存データを消して、初期状態に戻します。よろしいですか。")) return;
+  try{ localStorage.removeItem("sakuraTagEditor"); }catch(e){}
+  lastSavedJson=null; savedAt=null;
+  segments=parseScript(SAMPLES.hello); selected=-1; history=[];
+  $("method").value="SEND"; $("version").value="1.4"; $("sender").value="SakuraTagEditor";
+  $("event").value=""; $("refs").value=""; $("ghost").value="";
+  $("ifghost").value=""; $("ifghostScript").value=""; $("seclevel").value="local";
+  document.querySelectorAll(".opt").forEach(function(c){ c.checked=false; });
+  $("host").value="localhost"; $("port").value="9801";
+  $("sentence").value=""; $("command").value="GetVersion";
+  render(); renderParams(); updateSaveState();
 }
 /* パレット構築 */
 function buildPalette(){
@@ -516,7 +565,6 @@ async function sendSstp(){
   }catch(err){
     setResponse('<span class="err">送信できませんでした。</span>\n'+String(err)+'\n\n確認すること: 1) SSP が起動しているか。 2) ホストとポート（既定 localhost:9801）が合うか。 3) このページを localhost から開いているか（Origin 制約）。 4) ブラウザのコンソールで CORS エラーや Mixed Content でないか。\n代替手段: 下の「.sstp ファイル保存」で保存し、SSTP クライアントで送れます。', "err");
   }
-  saveLocal();
 }
 /* イベント */
 function init(){
@@ -524,6 +572,8 @@ function init(){
   loadLocal();
   if(!segments.length){ segments=parseScript(SAMPLES.hello); }
   render();
+  $("saveBtn").addEventListener("click",saveLocal);
+  $("resetBtn").addEventListener("click",resetAll);
   $("addText").addEventListener("click",function(){ snapshot(); segments.push({type:"text",text:"ここに入力"}); render(); });
   $("clearBtn").addEventListener("click",function(){ snapshot(); segments=[]; selected=-1; render(); renderParams(); });
   $("undoBtn").addEventListener("click",function(){
@@ -543,8 +593,8 @@ function init(){
     document.body.appendChild(a); a.click(); a.remove();
   });
   ["method","version","sender","event","refs","ghost","ifghost","ifghostScript","seclevel","host","port","sentence","command"].forEach(function(id){
-    $(id).addEventListener("input",function(){ updateSstpPreview(); saveLocal(); });
-    $(id).addEventListener("change",function(){ updateSstpPreview(); saveLocal(); });
+    $(id).addEventListener("input",function(){ updateSstpPreview(); updateSaveState(); });
+    $(id).addEventListener("change",function(){ updateSstpPreview(); updateSaveState(); });
   });
   ["ifghost","ifghostScript"].forEach(function(id){
     $(id).addEventListener("input",function(){ syncOutputs(false); });
@@ -554,7 +604,7 @@ function init(){
   document.querySelectorAll("[data-sample]").forEach(function(b){
     b.addEventListener("click",function(){ snapshot(); segments=parseScript(SAMPLES[b.dataset.sample]||""); selected=-1; render(); renderParams(); });
   });
-  updateSstpPreview(); syncOutputs(false);
+  updateSstpPreview(); syncOutputs(false); updateSaveState();
 }
 function copyText(t){
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t); }
