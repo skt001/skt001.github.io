@@ -410,13 +410,15 @@ function syncOutputs(record){
   updateSstpPreview();
   if(record!==false) saveLocal();
 }
+/* 保存形式の版。解析の直しなどで古い部品を持ち越したくないときは上げます（設定は引き継ぎ、編集内容だけ初期化されます）。 */
+const STORE_VER=2;
 function saveLocal(){
-  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value,ifghost:$("ifghost").value,ifghostScript:$("ifghostScript").value})); }catch(e){}
+  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({ver:STORE_VER,segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value,ifghost:$("ifghost").value,ifghostScript:$("ifghostScript").value})); }catch(e){}
 }
 function loadLocal(){
   try{
     const d=JSON.parse(localStorage.getItem("sakuraTagEditor")||"null");
-    if(d&&d.segs&&d.segs.length){ segments=d.segs; }
+    if(d&&d.ver===STORE_VER&&d.segs&&d.segs.length){ segments=parseScript(serialize(d.segs)); }
     if(d){ if(d.method)$("method").value=d.method; if(d.event)$("event").value=d.event; if(d.sender)$("sender").value=d.sender; if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port; if(d.ifghost)$("ifghost").value=d.ifghost; if(d.ifghostScript)$("ifghostScript").value=d.ifghostScript; }
   }catch(e){}
 }
