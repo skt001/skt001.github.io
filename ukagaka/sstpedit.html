@@ -121,10 +121,12 @@ table.keys td{border-bottom:1px solid var(--line);padding:3px 4px}
 <textarea id="refs" rows="3"></textarea>
 <label>Ghost（対象ゴースト名。空なら起動中）</label>
 <input id="ghost" style="width:100%">
-<label>IfGhost（ゴースト別脚本。空ならなし）</label>
+<label>IfGhost（ゴースト別脚本の対象名。空ならなし）</label>
 <input id="ifghost" placeholder="まゆら" style="width:100%">
+<label>IfGhost 用脚本（対象ゴーストのときだけ使う脚本）</label>
+<textarea id="ifghostScript" rows="2" spellcheck="false"></textarea>
 <label>SecurityLevel</label>
-<select id="seclevel"><option value="">（指定なし）</option><option value="local">local</option><option value="external">external</option></select>
+<select id="seclevel"><option value="">（指定なし）</option><option value="local" selected>local</option><option value="external">external</option></select>
 <label>Option（カンマ区切り）</label>
 <div>
 <label class="chk"><input type="checkbox" class="opt" value="notranslate"> notranslate</label>
@@ -200,7 +202,7 @@ const TAGS=[
  {g:"フォント",label:"斜体 \\f[italic]",tpl:"\\f[italic,true]"},
  {g:"フォント",label:"既定に戻す",tpl:"\\f[default]"},
  {g:"フォント",label:"無効化",tpl:"\\f[disable]"},
- {g:"ウェイト",label:"\\w 時間",tpl:"\\w{時間}"},
+ {g:"ウェイト",label:"\\w 時間（1桁）",tpl:"\\w{桁}"},
  {g:"ウェイト",label:"\\_w[時間]",tpl:"\\_w[{時間}]"},
  {g:"ウェイト",label:"\\__w[時間]",tpl:"\\__w[{時間}]"},
  {g:"ウェイト",label:"\\t 割り込み禁止",tpl:"\\t"},
@@ -218,6 +220,7 @@ const TAGS=[
  {g:"実行系 \\![...]",label:"execute,http-get",tpl:"\\![execute,http-get,{URL}]"},
  {g:"実行系 \\![...]",label:"sound,play",tpl:"\\![sound,play,{ファイル名}]"},
  {g:"実行系 \\![...]",label:"set,scaling",tpl:"\\![set,scaling,{倍率}]"},
+ {g:"実行系 \\![...]",label:"set,balloontimeout",tpl:"\\![set,balloontimeout,{ミリ秒}]"},
  {g:"実行系 \\![...]",label:"自由入力 \\![...]",tpl:"\\![{コマンド}]"},
  {g:"環境変数 %",label:"%selfname",tpl:"%selfname"},
  {g:"環境変数 %",label:"%username",tpl:"%username"},
@@ -225,7 +228,7 @@ const TAGS=[
  {g:"環境変数 %",label:"%hour / %minute",tpl:"%hour"},
 ];
 const SAMPLES={
- hello:"\\h\\s[0]こんにちは！\\w10\\u\\s[10]今日もいい天気ですね。\\n\\h\\s[5]テスト送信です。\\e",
+ hello:"\\h\\s[0]こんにちは！\\_w[500]\\u\\s[10]今日もいい天気ですね。\\n\\h\\s[5]テスト送信です。\\e",
  choice:"\\0\\s[0]どちらにしますか？\\n\\q[はい,yes]\\q[いいえ,no]\\e",
  font:"\\0\\s[0]\\f[color,255,0,0]\\f[height,40]赤くて大きい文字\\f[default]\\n普通の文字です。\\e"
 };
@@ -240,15 +243,15 @@ function tplParams(tpl){
   return out;
 }
 /* さくらスクリプト解析: テキスト部品とタグ部品に分解します */
-const TAG_RE=/\\!\[.*?\[[^\]]*\]|\\!\[[^\]]*\]|\\![^\s\\]{0,60}|\\(?:__w|_w|_b|_l|_n|_q|_s|_a|_!|_\?|__q|__c|__t|__v|_u|_m|_V|_v)?[a-zA-Z0-9+\-*]?\d*(?:\[[^\]]*\])?|%[a-zA-Z][a-zA-Z0-9]*/g;
+const TAG_RE=/\\\\|%%|\\w\d|\\!\[.*?\[[^\]]*\]|\\!\[[^\]]*\]|\\![^\s\\]{0,60}|\\(?:__w|_w|_b|_l|_n|_q|_s|_a|_!|_\?|__q|__c|__t|__v|_u|_m|_V|_v)?[a-zA-Z0-9+\-*]?\d*(?:\[[^\]]*\])?|%[a-zA-Z][a-zA-Z0-9]*/g;
 function parseScript(s){
   const segs=[]; let last=0; let m; TAG_RE.lastIndex=0;
   function pushText(t){ if(t) segs.push({type:"text",text:t}); }
   while((m=TAG_RE.exec(s))){
     if(m.index>last) pushText(s.slice(last,m.index));
     const raw=m[0];
-    /* 二重バックスラッシュは表示用の文字として扱います */
-    if(raw==="\\\\"){ pushText("\\"); }
+    /* エスケープ（\\ と %%）は表示用の文字として、そのままの形で保持します */
+    if(raw==="\\\\"||raw==="%%"){ pushText(raw); }
     else segs.push({type:"tag",raw:raw});
     last=m.index+raw.length;
     if(raw.length===0){ TAG_RE.lastIndex++; }
@@ -276,7 +279,7 @@ function defaultValsFor(raw){
     const parts=splitArgs(inner);
     parts.forEach(function(p,i){ vals["arg"+i]=p; });
   } else {
-    const m=raw.match(/\\w(\d+)$/); if(m) vals["arg0"]=m[1];
+    const m=raw.match(/\\w(\d)$/); if(m) vals["arg0"]=m[1];
   }
   return vals;
 }
@@ -389,6 +392,7 @@ function validate(s){
   if(!s) warns.push("脚本が空です。");
   if(/[\r\n]/.test(s)) warns.push("実際の改行が含まれています。SSTP の Script ヘッダでは改行は使えません。エディタ側で除去します。");
   if(s && s.indexOf("\\e")<0) warns.push("終了タグ \\e がありません。付け忘れに注意してください。");
+  if(/\\w\d\d/.test(s)) warns.push("\\w の直後に数字が続いています。\\w は1桁だけなので、2桁目以降は文字として表示されます。長いウェイトは \\_w[ミリ秒] を使ってください。");
   const opens=(s.match(/\[/g)||[]).length, closes=(s.match(/\]/g)||[]).length;
   if(opens!==closes) warns.push("角括弧の数が合いません（開 "+opens+"、閉 "+closes+"）。");
   if(/\\![^\[]*$/.test(s.replace(/\s+$/,""))) warns.push("\\![...] の閉じ括弧が足りない可能性があります。");
@@ -398,6 +402,8 @@ function syncOutputs(record){
   const s=currentScript();
   $("rawIn").value=s; $("rawOut").textContent=s||"（空）";
   const warns=validate(s);
+  if($("ifghost").value.trim()&&!$("ifghostScript").value.trim())
+    warns.push("IfGhost の対象名だけが入っています。用脚本が空なので IfGhost は送信されません。");
   $("warnings").innerHTML=warns.map(function(w){return '<div class="warn">警告: '+w+"</div>";}).join("");
   const bytes=new TextEncoder().encode(s).length;
   $("stats").textContent="部品 "+segments.length+" 個／ "+s.length+" 文字／ UTF-8 "+bytes+" バイト";
@@ -405,13 +411,13 @@ function syncOutputs(record){
   if(record!==false) saveLocal();
 }
 function saveLocal(){
-  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value})); }catch(e){}
+  try{ localStorage.setItem("sakuraTagEditor",JSON.stringify({segs:segments,method:$("method").value,event:$("event").value,sender:$("sender").value,host:$("host").value,port:$("port").value,ifghost:$("ifghost").value,ifghostScript:$("ifghostScript").value})); }catch(e){}
 }
 function loadLocal(){
   try{
     const d=JSON.parse(localStorage.getItem("sakuraTagEditor")||"null");
     if(d&&d.segs&&d.segs.length){ segments=d.segs; }
-    if(d){ if(d.method)$("method").value=d.method; if(d.event)$("event").value=d.event; if(d.sender)$("sender").value=d.sender; if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port; }
+    if(d){ if(d.method)$("method").value=d.method; if(d.event)$("event").value=d.event; if(d.sender)$("sender").value=d.sender; if(d.host)$("host").value=d.host; if(d.port)$("port").value=d.port; if(d.ifghost)$("ifghost").value=d.ifghost; if(d.ifghostScript)$("ifghostScript").value=d.ifghostScript; }
   }catch(e){}
 }
 /* パレット構築 */
@@ -439,7 +445,9 @@ function suggestDefault(name){
   const n=name.toLowerCase();
   if(n.indexOf("id")>=0) return "0";
   if(n==="x"||n==="y") return "0";
-  if(n.indexOf("時間")>=0) return "10";
+  if(n.indexOf("桁")>=0) return "5";
+  if(n.indexOf("ミリ秒")>=0) return "0";
+  if(n.indexOf("時間")>=0) return "500";
   if(n.indexOf("色")>=0) return "255,0,0";
   if(n.indexOf("倍率")>=0) return "100";
   if(n.indexOf("url")>=0) return "https://example.com/";
@@ -470,7 +478,8 @@ function buildSstp(){
     if(script||!ev){
       lines.push("Script: "+script);
       const ig=sstpHeaderLine($("ifghost").value);
-      if(ig){ lines.push("IfGhost: "+ig); lines.push("Script: "+script); }
+      const igScript=$("ifghostScript").value.replace(/[\r\n]+/g,"");
+      if(ig&&igScript){ lines.push("IfGhost: "+ig); lines.push("Script: "+igScript); }
     }
     if(ghost) lines.push("Ghost: "+ghost);
   }
@@ -530,9 +539,12 @@ function init(){
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="request.sstp";
     document.body.appendChild(a); a.click(); a.remove();
   });
-  ["method","version","sender","event","refs","ghost","ifghost","seclevel","host","port","sentence","command"].forEach(function(id){
+  ["method","version","sender","event","refs","ghost","ifghost","ifghostScript","seclevel","host","port","sentence","command"].forEach(function(id){
     $(id).addEventListener("input",function(){ updateSstpPreview(); saveLocal(); });
     $(id).addEventListener("change",function(){ updateSstpPreview(); saveLocal(); });
+  });
+  ["ifghost","ifghostScript"].forEach(function(id){
+    $(id).addEventListener("input",function(){ syncOutputs(false); });
   });
   document.querySelectorAll(".opt").forEach(function(c){ c.addEventListener("change",updateSstpPreview); });
   document.querySelectorAll("[data-cmd]").forEach(function(b){ b.addEventListener("click",function(){ $("command").value=b.dataset.cmd; updateSstpPreview(); }); });
