@@ -31,6 +31,9 @@ def main():
     log_lines = []
 
     def log(msg):
+        # Paths can contain undecodable bytes (surrogateescape); never let
+        # printing or writing the log fail because of them.
+        msg = msg.encode("utf-8", "replace").decode("utf-8")
         print(msg)
         log_lines.append(msg)
 
@@ -70,6 +73,13 @@ def main():
                 skipped_links.append(full)
                 continue
             rel = os.path.relpath(full, root).replace(os.sep, "/")
+            try:
+                rel.encode("utf-8")
+            except UnicodeEncodeError:
+                # e.g. a Shift_JIS filename on Unix: it cannot be represented
+                # in the UTF-8 JSON index (the viewer could not address it).
+                skipped_unreadable.append(full)
+                continue
             items.append({"path": rel, "kind": kind, "ext": ext})
 
     items.sort(key=lambda item: item["path"])
