@@ -12,7 +12,7 @@ order: an attempt that fails before the request is sent falls
 back to the next port, while an attempt that reaches the
 request send, and any response line, is final. The script is
 assembled in the settled form:
-balloon timeout off, surface 5, the body spoken by \\0 with
+balloon timeout off, surface 7, the body spoken by \\0 with
 escaping and \\n line breaks, closed by \\e; the request is UTF-8.
 
 sspalive.txt is the shared SSP state, the same file send_news.py
@@ -60,7 +60,7 @@ def write_alive(text: str) -> None:
 def build_request(body: str) -> bytes:
     escaped = body.replace("\\", "\\\\").replace("%", "\\%")
     escaped = "\\n".join(escaped.splitlines())
-    script = ("\\![set,balloontimeout,0]\\s[5]\\0" + escaped + "\\e")
+    script = ("\\![set,balloontimeout,0]\\0\\b[0]\\s[7]\\1\\b[0]\\s[11]\\0" + escaped + "\\1\\s[10]\\e")
     return (
         "SEND SSTP/1.1\r\n"
         f"Sender: {SENDER}\r\n"
