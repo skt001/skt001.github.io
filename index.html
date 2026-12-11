@@ -39,7 +39,7 @@
                 <h2>分野別ページ</h2>
                 <ul>
                     <li><a href="./cloudflare/">Cloudflare</a> — 関連リポジトリ、デモ、公開手順</li>
-                    <li><a href="./ukagaka/">伺か</a> — 関連リポジトリと導入案内</li>
+                    <li><a href="./ukagaka/">伺か</a> — 関連リポジトリ（ukagaka-muse、ukagaka-hub）と導入案内、さくらスクリプトエディタ</li>
                     <li><a href="./voicevox/">VOICEVOX</a> — 作成した音声サンプル</li>
                     <li><a href="./muse/">Muse</a> — スキル、コネクタ、cron ジョブ、スペースの資料</li>
                 </ul>
@@ -100,6 +100,10 @@
                         ASCII テキストを 8x8 ピクセルフォントの PNG に変換
                     </li>
                     <li>
+                        <a href="./demo/counter/">ASCII Counter デモ</a> —
+                        Cloudflare Worker へのリクエスト数を ASCII アートで表示
+                    </li>
+                    <li>
                         <a href="./demo/cross/">Cross-Folder Media Viewer デモ</a> —
                         複数フォルダ横断の写真・動画ビューア
                     </li>
@@ -128,7 +132,7 @@
                             >skt001.github.io</a
                         >
                     </h3>
-                    <p>本サイト。Raspberry Pi 関連の手順書・パッチ解説を Markdown で公開。</p>
+                    <p>本サイト。Raspberry Pi 関連の手順書・パッチ解説（Markdown）、デモページ、公開リポジトリ概要を公開。</p>
                     <p><small>ドキュメント / GitHub Pages</small></p>
                 </article>
 
@@ -136,8 +140,8 @@
                     <h3>
                         <a href="https://github.com/skt001/muse" target="_blank" rel="noopener">muse</a>
                     </h3>
-                    <p>永続化したい仕組みや道具をまとめたリポジトリ。</p>
-                    <p><small>仕組み / 道具</small></p>
+                    <p>UKADOC・IRC リファレンス（静的 HTML／スキル版）と、その再生成ツールの置き場。</p>
+                    <p><small>リファレンス / スキル</small></p>
                 </article>
 
                 <article>
@@ -210,7 +214,7 @@ Run 'mame_explorer.py --usage' for copy-pasteable command examples.</code></pre>
                     <h3>
                         <a href="https://github.com/skt001/skt-tool" target="_blank" rel="noopener">skt-tool</a>
                     </h3>
-                    <p>ca65 補助ツール、NES ダンジョンシミュレーター、フォント画像変換、MML 量子化などの Python ユーティリティ集。</p>
+                    <p>ca65 補助ツール、NES ダンジョンシミュレーター、フォント画像変換、MML 量子化、パスワード CSV 変換などの Python ユーティリティ集と、Windows CMD 用のユーティリティ。</p>
                     <p><small>Python / ユーティリティ</small></p>
                     <pre><code>$ uv run bin2ca65.py --help
 usage: bin2ca65.py [-h] [--segment NAME] [--label NAME] [--cols N] file
@@ -623,7 +627,7 @@ Run these commands from the repository root:
                             >hasheous-tools</a
                         >
                     </h3>
-                    <p>No-Intro DAT ファイルを Hasheous と照合するツール。</p>
+                    <p>No-Intro DAT ファイルを Hasheous と照合するツール。照合結果の確認・未選択分の DAT ダウンロード・TSV 書き出しを行うブラウザツールも含まれます。</p>
                     <p><small>Python / Hasheous</small></p>
                     <pre><code>$ uv run dat-sha1-hasheous.py --help
 usage: dat-sha1-hasheous.py [-h] --dat DAT [--out-dir OUT_DIR]
@@ -722,13 +726,6 @@ Running the script rebuilds media.json and update.log in its project folder.</co
                     <p><small>JSON / azooKey / キーボード</small></p>
                 </article>
 
-                <article>
-                    <h3>
-                        <a href="https://github.com/skt001/OnscripterYuri" target="_blank" rel="noopener">OnscripterYuri</a>
-                    </h3>
-                    <p>Web をはじめ複数のプラットフォームに対応する ONScripter 派生プロジェクトのフォーク。</p>
-                    <p><small>C++ / ONScripter / フォーク</small></p>
-                </article>
             </section>
 
         </main>

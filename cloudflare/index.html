@@ -72,7 +72,7 @@ $ npx wrangler deploy</code></pre>
                     </h3>
                     <p>
                         Cloudflare Workers + D1 で動く日本語ファイルアップローダー。Web・JSON API・Python CLI に対応し、
-                        1ファイル100MiB、ダウンロードパスワード・削除キーを利用できます。MIT ライセンス。
+                        1ファイル最大100MiB（全体の保存予約上限400MiB）、ダウンロードパスワード・削除キーを利用できます。MIT ライセンス。
                     </p>
                     <p>
                         アプリ本体に管理画面はなく、D1へのSQL
@@ -122,7 +122,7 @@ options:
                         >
                     </h3>
                     <p>
-                        Cloudflare Workers + D1 で cloudflare-simple-uploader と cloudflare-simple-2ch を管理する GUI。
+                        Cloudflare Workers + D1 で cloudflare-simple-uploader と cloudflare-simple-2ch を管理する GUI（Basic 認証付き）。
                         MIT ライセンス。
                     </p>
                     <p><small>JavaScript / Cloudflare Workers / D1</small></p>

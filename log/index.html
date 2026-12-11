@@ -2,90 +2,103 @@
 <html lang="ja">
     <head>
         <meta charset="UTF-8" />
-        <title>Caddy Log Viewer</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>skt001 - Caddy Log Viewer</title>
         <link rel="stylesheet" href="../simple.min.css" />
-        <style>
-            pre {
-                background: #000;
-                color: #fff;
-            }
-            pre code {
-                background: transparent;
-                color: inherit;
-                font-family: monospace, monospace;
-                font-size: 0.80rem;
-            }
-        </style>
+        <link rel="stylesheet" href="../mystyle.css" />
         <script src="../copy.js"></script>
     </head>
     <body>
-        <main>
+        <header>
+            <nav aria-label="サイト内ナビゲーション">
+                <a href="../">トップ</a>
+                <a href="../cloudflare/">Cloudflare</a>
+                <a href="../ukagaka/">伺か</a>
+                <a href="../voicevox/">VOICEVOX</a>
+                <a href="../muse/">Muse</a>
+            </nav>
             <h1>Caddy Log Viewer</h1>
+            <p>Caddy のシステムログとアクセスログを表示します。各ログは直近 100 件を表示します。</p>
+        </header>
 
-            <h2>システムログ (system.log)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Level</th>
-                        <th>Message</th>
-                    </tr>
-                </thead>
-                <tbody id="system-log">
-                    <tr>
-                        <td colspan="3">読み込み中...</td>
-                    </tr>
-                </tbody>
-            </table>
-            <details>
-                <summary>古典的テキスト形式で表示（コピペ用）</summary>
-                <pre><code id="system-log-raw">読み込み中...</code></pre>
-            </details>
+        <main>
 
-            <h2>正常アクセスログ (Status < 400)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Method</th>
-                        <th>URI</th>
-                        <th>Status</th>
-                        <th>Remote IP</th>
-                    </tr>
-                </thead>
-                <tbody id="access-log">
-                    <tr>
-                        <td colspan="5">読み込み中...</td>
-                    </tr>
-                </tbody>
-            </table>
-            <details>
-                <summary>古典的テキスト形式で表示（コピペ用）</summary>
-                <pre><code id="access-log-raw">読み込み中...</code></pre>
-            </details>
+            <section>
+                <h2>システムログ (system.log)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Level</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="system-log">
+                        <tr>
+                            <td colspan="3">読み込み中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <details>
+                    <summary>古典的テキスト形式で表示（コピペ用）</summary>
+                    <pre><code id="system-log-raw">読み込み中...</code></pre>
+                </details>
+            </section>
 
-            <h2>エラーアクセスログ (Status >= 400)</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Method</th>
-                        <th>URI</th>
-                        <th>Status</th>
-                        <th>Remote IP</th>
-                    </tr>
-                </thead>
-                <tbody id="error-log">
-                    <tr>
-                        <td colspan="5">読み込み中...</td>
-                    </tr>
-                </tbody>
-            </table>
-            <details>
-                <summary>古典的テキスト形式で表示（コピペ用）</summary>
-                <pre><code id="error-log-raw">読み込み中...</code></pre>
-            </details>
+            <section>
+
+                <h2>正常アクセスログ (Status < 400)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Method</th>
+                            <th>URI</th>
+                            <th>Status</th>
+                            <th>Remote IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="access-log">
+                        <tr>
+                            <td colspan="5">読み込み中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <details>
+                    <summary>古典的テキスト形式で表示（コピペ用）</summary>
+                    <pre><code id="access-log-raw">読み込み中...</code></pre>
+                </details>
+            </section>
+
+            <section>
+
+                <h2>エラーアクセスログ (Status >= 400)</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Method</th>
+                            <th>URI</th>
+                            <th>Status</th>
+                            <th>Remote IP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="error-log">
+                        <tr>
+                            <td colspan="5">読み込み中...</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <details>
+                    <summary>古典的テキスト形式で表示（コピペ用）</summary>
+                    <pre><code id="error-log-raw">読み込み中...</code></pre>
+                </details>
+            </section>
         </main>
+
+        <footer>
+            <p><a href="../">トップページに戻る</a></p>
+        </footer>
 
         <script>
             const MAX_LOGS = 100;

@@ -23,6 +23,7 @@
         <main>
             <section>
                 <h2>リファレンス</h2>
+                <p>仕様を項目ごとに引ける形にしたものです。実物は muse リポジトリにあり、ビルド時に取り込んでいます。</p>
                 <article>
                     <h3>
                         <a href="../muse/reference/ukadoc/">ukadoc</a>
@@ -49,13 +50,16 @@
                     <h3>
                         <a href="sstpedit.html">さくらスクリプトエディタ</a>
                     </h3>
-                     <p>
-                         部品（テキストとタグ）を並べて編集します。<br>
-                         送信は SSTP over HTTP（POST http://localhost:9801/api/sstp/v1）です。<br>
+                    <p>
+                        部品（テキストとタグ）を並べて編集します。<br />
+                        送信は SSTP over HTTP（POST http://localhost:9801/api/sstp/v1）です。<br />
                         ／ 仕様出典: UKADOC project「UKADOC」（CC BY 4.0）
                     </p>
-               </article>
-                 <h2>公開リポジトリ一覧</h2>
+                </article>
+            </section>
+
+            <section>
+                <h2>公開リポジトリ一覧</h2>
                 <article>
                     <h3>
                         <a href="https://github.com/skt001/ukagaka-muse" target="_blank" rel="noopener">ukagaka-muse</a>
@@ -72,6 +76,22 @@
                     </p>
                     <p>
                         関連リポジトリ：<a href="https://github.com/skt001/muse" target="_blank" rel="noopener">muse</a>
+                    </p>
+                </article>
+
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/ukagaka-hub" target="_blank" rel="noopener">ukagaka-hub</a>
+                    </h3>
+                    <p>
+                        IRC の発言を伺かのゴーストに表示し、必要に応じて読み上げるツールです。読み上げの対応ボイスは
+                        VOICEVOX です。IRC・HUB・SSTP・VOICE はそれぞれ独立したプロセスとして起動し、別々の端末にも配置できます。
+                    </p>
+                    <p><small>Python / IRC / SSTP / VOICEVOX</small></p>
+                    <p>
+                        導入は
+                        <a href="https://github.com/skt001/ukagaka-hub/blob/main/docs/Quickstart.md" target="_blank" rel="noopener">クイックスタート（Windows向け）</a>
+                        を参照してください。
                     </p>
                 </article>
             </section>
