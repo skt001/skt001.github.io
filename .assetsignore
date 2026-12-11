@@ -1,0 +1,6 @@
+node_modules
+.git
+wrangler.jsonc
+build-reference.sh
+.assetsignore
+.gitignore
