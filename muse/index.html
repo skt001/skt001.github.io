@@ -22,6 +22,16 @@
 
         <main>
             <section>
+                <h2>環境を用意する</h2>
+                <p>
+                    Muse に実機や仮想環境を渡すときは、まず作業できるマシンを用意します。
+                    <a href="https://github.com/skt001/tiny-ubuntu" target="_blank" rel="noopener">tiny-ubuntu</a>
+                    は、そのための最小セット作成キットです。USB メモリや ISO から起動すれば最小の Ubuntu
+                    デスクトップが立ち上がり、空の端末へは全自動インストーラで入れられます。画面は
+                    Chromium とコンソールだけで、apt、Tailscale、SSH が入った状態から始められます。
+                </p>
+            </section>
+            <section>
                 <h2>リファレンス</h2>
                 <p>仕様を項目ごとに引ける形にしたものです。実物は muse リポジトリにあり、ビルド時に取り込んでいます。</p>
                 <article>
@@ -40,7 +50,7 @@
                         UKADOC 仕様のリファレンス。
                     </p>
                     <p>
-                        お持ち帰りは<a href="https://github.com/skt001/muse/releases/tag/ukadoc-v1.0.0" target="_blank" rel="noopener">ここから</a>
+                        お持ち帰りは<a href="https://github.com/skt001/muse/releases/tag/ukadoc-v1.0.1" target="_blank" rel="noopener">ここから</a>
                     </p>
                 </article>
                 <article>
@@ -109,6 +119,12 @@
                     <li><a href="https://skt001.github.io/muse/strict_development.html">strict_development</a> — 合言葉でのみ起動する厳密開発プロトコル <a href="../docs/muse/strict_development.md">(無編集md)</a></li>
                     <li><a href="https://skt001.github.io/muse/ember_delegation.html">ember_delegation</a> — Muse Ember への作業委任の手順 <a href="../docs/muse/ember_delegation.md">(無編集md)</a></li>
                     <li><a href="https://skt001.github.io/muse/ukadoc-reference.html">ukadoc-reference</a> — UKADOC 仕様のリファレンス <a href="../docs/muse/ukadoc-reference.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/authorized_change_scope.html">authorized_change_scope</a> — 許可された変更の範囲を守る <a href="../docs/muse/authorized_change_scope.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/delegated_work_verification.html">delegated_work_verification</a> — 委任作業を実物で検証してから報告する <a href="../docs/muse/delegated_work_verification.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/muse_gadget_bridge.html">muse_gadget_bridge</a> — 外部端末を Muse の入出力端末にする <a href="../docs/muse/muse_gadget_bridge.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/shared_constant_sweep.html">shared_constant_sweep</a> — 共有された値の写しをすべて更新する <a href="../docs/muse/shared_constant_sweep.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/side_chat_deletion.html">side_chat_deletion</a> — サイドチャットを記録ごと消す <a href="../docs/muse/side_chat_deletion.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/space_file_access.html">space_file_access</a> — スペースが読むファイルの層を名指しする <a href="../docs/muse/space_file_access.md">(無編集md)</a></li>
                 </ul>
             </section>
 
@@ -131,7 +147,7 @@
                 <ul>
                     <li><a href="https://skt001.github.io/muse/news-feed.html">news-feed</a> — AI ニュースを1時間おきに届ける <a href="../docs/muse/news-feed.md">(無編集md)</a></li>
                     <li><a href="https://skt001.github.io/muse/delivery-calendar.html">delivery-calendar</a> — 荷物の到着予定をカレンダーとゴースト通知へ残す <a href="../docs/muse/delivery-calendar.md">(無編集md)</a></li>
-                    <li><a href="https://skt001.github.io/muse/diary-translate.html">diary-translate</a> — 毎朝、日記を書いて日記帳へ反映する <a href="../docs/muse/diary-translate.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/mailbox-daily-refresh.html">mailbox-daily-refresh</a> — メールボックスを毎朝更新する <a href="../docs/muse/mailbox-daily-refresh.md">(無編集md)</a></li>
                     <li><a href="https://skt001.github.io/muse/dashboard-snapshot.html">dashboard-snapshot</a> — ダッシュボードのデータを6時間おきに更新する <a href="../docs/muse/dashboard-snapshot.md">(無編集md)</a></li>
                 </ul>
             </section>
@@ -140,9 +156,11 @@
                 <h2>スペース</h2>
                 <p>見たいときにすぐ見られる形で、記録と状態を持ち続けるためのものです。スペースは Muse の中に置く、表示と記録のページです。</p>
                 <ul>
-                    <li><a href="https://skt001.github.io/muse/nikki-cho.html">日記帳</a> — 毎朝書かれる日記を読む <a href="../docs/muse/nikki-cho.md">(無編集md)</a></li>
                     <li><a href="https://skt001.github.io/muse/dashboard.html">ダッシュボード</a> — 使用枠、天気、室温、ジョブの状態を一画面で見る <a href="../docs/muse/dashboard.md">(無編集md)</a></li>
-                    <li><a href="https://skt001.github.io/muse/taicho-graph.html">体調管理グラフ</a> — 健康データの推移をグラフで見る <a href="../docs/muse/taicho-graph.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/mailbox.html">メールボックス</a> — Muse Mail と Gmail を読む <a href="../docs/muse/mailbox.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/karute.html">電子カルテ</a> — 設定と記憶のファイルを原文で読む <a href="../docs/muse/karute.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/commands.html">Muse内部コマンド</a> — 内部コマンド全208件を引く <a href="../docs/muse/commands.md">(無編集md)</a></li>
+                    <li><a href="https://skt001.github.io/muse/avatar-check.html">アバター確認</a> — アバターの状態別動画を見る <a href="../docs/muse/avatar-check.md">(無編集md)</a></li>
                 </ul>
             </section>
 
