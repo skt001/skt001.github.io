@@ -26,26 +26,45 @@
                 <h2>デモ</h2>
                 <ul>
                     <li>
+                        <a href="../demo/retro/">管理人のホームページ（使用例）</a> —
+                        カウンターの使用例。2000年代風のテーブルレイアウト
+                    </li>
+                    <li>
                         <a href="../demo/counter/">ASCII Counter</a> —
                         Cloudflare Worker へのリクエスト数を ASCII アートで表示
-                        （<a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener">ソース</a>）
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/counter" target="_blank" rel="noopener">ソース</a>）
                     </li>
                     <li>
                         <a href="https://uploader.skt001.workers.dev/" target="_blank" rel="noopener">Simple Uploader</a> —
                         Cloudflare Workers + D1 だけで動く日本語アップローダー
-                        （<a href="https://github.com/skt001/cloudflare-simple-uploader" target="_blank" rel="noopener">ソース</a> /
-                        <a href="https://github.com/skt001/cloudflare-simple-uploader/blob/main/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/uploader" target="_blank" rel="noopener">ソース</a> /
+                        <a href="https://github.com/skt001/cloudflare/blob/main/uploader/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
                     </li>
                     <li>
                         <a href="https://2ch.skt001.workers.dev/" target="_blank" rel="noopener">Simple 2ch</a> —
                         Cloudflare Workers + D1 だけで動く 2ch 形式の1スレッド掲示板
-                        （<a href="https://github.com/skt001/cloudflare-simple-2ch" target="_blank" rel="noopener">ソース</a> /
-                        <a href="https://github.com/skt001/cloudflare-simple-2ch/blob/main/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/2ch1thread" target="_blank" rel="noopener">ソース</a> /
+                        <a href="https://github.com/skt001/cloudflare/blob/main/2ch1thread/ADMIN.md" target="_blank" rel="noopener">SQL管理手順</a>）
                     </li>
                     <li>
                         <a href="https://fakipedia.skt001.workers.dev/" target="_blank" rel="noopener">Fakipedia</a> —
                         記事を AI がその場で生成する架空の事典
-                        （<a href="https://github.com/skt001/cloudflare-fakipedia" target="_blank" rel="noopener">ソース</a>）
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/fakipedia" target="_blank" rel="noopener">ソース</a>）
+                    </li>
+                    <li>
+                        <a href="https://kizuna.skt001.workers.dev/" target="_blank" rel="noopener">kizuna</a> —
+                        絆板（2ch互換掲示板）の Cloudflare Worker 移植。LLM 板が5つ
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/kizuna" target="_blank" rel="noopener">ソース</a>）
+                    </li>
+                    <li>
+                        <a href="https://futaba.skt001.workers.dev/" target="_blank" rel="noopener">futaba</a> —
+                        futaba.php（画像掲示板）の Cloudflare Worker 移植。LLM 板が5つ
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/futaba" target="_blank" rel="noopener">ソース</a>）
+                    </li>
+                    <li>
+                        <a href="https://ai.skt001.workers.dev/" target="_blank" rel="noopener">ai</a> —
+                        Workers AI を OpenAI Chat Completions 風 API で呼ぶ中継 Worker と単発質問テストページ
+                        （<a href="https://github.com/skt001/cloudflare/tree/main/ai" target="_blank" rel="noopener">ソース</a>）
                     </li>
                 </ul>
             </section>
@@ -55,8 +74,8 @@
 
                 <article>
                     <h3>
-                        <a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener"
-                            >cloudflare-simple-counter</a
+                        <a href="https://github.com/skt001/cloudflare/tree/main/counter" target="_blank" rel="noopener"
+                            >counter</a
                         >
                     </h3>
                     <p>
@@ -71,8 +90,8 @@ $ npx wrangler deploy</code></pre>
 
                 <article>
                     <h3>
-                        <a href="https://github.com/skt001/cloudflare-simple-uploader" target="_blank" rel="noopener"
-                            >cloudflare-simple-uploader</a
+                        <a href="https://github.com/skt001/cloudflare/tree/main/uploader" target="_blank" rel="noopener"
+                            >uploader</a
                         >
                     </h3>
                     <p>
@@ -81,8 +100,8 @@ $ npx wrangler deploy</code></pre>
                     </p>
                     <p>
                         アプリ本体に管理画面はなく、D1へのSQL
-                        （<a href="https://github.com/skt001/cloudflare-simple-uploader/blob/main/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
-                        または別途導入する cloudflare-simple-admin で運用管理できます。
+                        （<a href="https://github.com/skt001/cloudflare/blob/main/uploader/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
+                        または別途導入する uploader-admin で運用管理できます。
                     </p>
                     <p><small>JavaScript / Python / Cloudflare Workers / D1</small></p>
                     <p><a href="https://uploader.skt001.workers.dev/" target="_blank" rel="noopener">▶ デモページを開く</a></p>
@@ -103,8 +122,8 @@ options:
 
                 <article>
                     <h3>
-                        <a href="https://github.com/skt001/cloudflare-simple-2ch" target="_blank" rel="noopener"
-                            >cloudflare-simple-2ch</a
+                        <a href="https://github.com/skt001/cloudflare/tree/main/2ch1thread" target="_blank" rel="noopener"
+                            >2ch1thread</a
                         >
                     </h3>
                     <p>
@@ -113,8 +132,8 @@ options:
                     </p>
                     <p>
                         アプリ本体に管理画面はなく、D1へのSQL
-                        （<a href="https://github.com/skt001/cloudflare-simple-2ch/blob/main/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
-                        または別途導入する cloudflare-simple-admin で運用管理できます。
+                        （<a href="https://github.com/skt001/cloudflare/blob/main/2ch1thread/ADMIN.md" target="_blank" rel="noopener">管理手順</a>）
+                        または別途導入する 2ch1thread-admin で運用管理できます。
                     </p>
                     <p><small>JavaScript / Cloudflare Workers / D1</small></p>
                     <p><a href="https://2ch.skt001.workers.dev/" target="_blank" rel="noopener">▶ デモページを開く</a></p>
@@ -122,20 +141,23 @@ options:
 
                 <article>
                     <h3>
-                        <a href="https://github.com/skt001/cloudflare-simple-admin" target="_blank" rel="noopener"
-                            >cloudflare-simple-admin</a
+                        <a href="https://github.com/skt001/cloudflare/tree/main/uploader-admin" target="_blank" rel="noopener"
+                            >uploader-admin / 2ch1thread-admin</a
                         >
                     </h3>
                     <p>
-                        Cloudflare Workers + D1 で cloudflare-simple-uploader と cloudflare-simple-2ch を管理する GUI（Basic 認証付き）。
-                        MIT ライセンス。
+                        uploader と 2ch1thread それぞれの管理画面（Basic 認証付き）。強制ダウンロード・強制削除・
+                        あぼーん・初期化などを GUI で行えます。kizuna と futaba にも同じ形の
+                        <a href="https://github.com/skt001/cloudflare/tree/main/kizuna-admin" target="_blank" rel="noopener">kizuna-admin</a> /
+                        <a href="https://github.com/skt001/cloudflare/tree/main/futaba-admin" target="_blank" rel="noopener">futaba-admin</a>
+                        があります。MIT ライセンス。
                     </p>
                     <p><small>JavaScript / Cloudflare Workers / D1</small></p>
                 </article>
                 <article>
                     <h3>
-                        <a href="https://github.com/skt001/cloudflare-fakipedia" target="_blank" rel="noopener"
-                            >cloudflare-fakipedia</a
+                        <a href="https://github.com/skt001/cloudflare/tree/main/fakipedia" target="_blank" rel="noopener"
+                            >fakipedia</a
                         >
                     </h3>
                     <p>
@@ -144,6 +166,48 @@ options:
                     </p>
                     <p><small>JavaScript / Cloudflare Workers / Workers AI</small></p>
                     <p><a href="https://fakipedia.skt001.workers.dev/" target="_blank" rel="noopener">▶ Fakipedia を開く</a></p>
+                </article>
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare/tree/main/ai" target="_blank" rel="noopener"
+                            >ai</a
+                        >
+                    </h3>
+                    <p>
+                        Cloudflare Workers AI のモデルを、OpenAI Chat Completions 風の API から呼び出す中継 Worker と、
+                        動作確認用の単発質問テストページ。Fakipedia の記事生成はこの Worker への
+                        service binding で行います。MIT ライセンス。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / Workers AI</small></p>
+                    <p><a href="https://ai.skt001.workers.dev/" target="_blank" rel="noopener">▶ 単発質問テストページを開く</a></p>
+                </article>
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare/tree/main/kizuna" target="_blank" rel="noopener"
+                            >kizuna</a
+                        >
+                    </h3>
+                    <p>
+                        2ch 互換掲示板スクリプト「絆板」を Cloudflare Worker へ移植したもの。実ファイル構成
+                        （subject.txt / dat）を D1 に持ち、Shift_JIS の dat 配信、JSON API、MCP に対応します。
+                        管理画面は別の Worker に切り出しています。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / D1 / Durable Objects</small></p>
+                    <p><a href="https://kizuna.skt001.workers.dev/" target="_blank" rel="noopener">▶ kizuna を開く</a></p>
+                </article>
+                <article>
+                    <h3>
+                        <a href="https://github.com/skt001/cloudflare/tree/main/futaba" target="_blank" rel="noopener"
+                            >futaba</a
+                        >
+                    </h3>
+                    <p>
+                        画像掲示板スクリプト futaba.php を Cloudflare Worker へ移植したもの。img.log / tree.log /
+                        静的 HTML の実ファイル構成を D1 に持ち、サムネイル生成、JSON API、MCP に対応します。
+                        管理画面は別の Worker に切り出しています。
+                    </p>
+                    <p><small>JavaScript / Cloudflare Workers / D1 / Durable Objects / Images</small></p>
+                    <p><a href="https://futaba.skt001.workers.dev/" target="_blank" rel="noopener">▶ futaba を開く</a></p>
                 </article>
             </section>
 
@@ -185,21 +249,21 @@ options:
                 </p>
                 <p>
                     ソースは
-                    <a href="https://github.com/skt001/cloudflare-simple-counter" target="_blank" rel="noopener"
-                        >cloudflare-simple-counter</a
+                    <a href="https://github.com/skt001/cloudflare/tree/main/counter" target="_blank" rel="noopener"
+                        >counter</a
                     >
                     にあります。Node.js と <code>npx</code> を用意し、リポジトリを取得して <code>worker/</code>
                     をデプロイします。
                 </p>
-                <pre><code>git clone https://github.com/skt001/cloudflare-simple-counter.git
-cd cloudflare-simple-counter/worker
+                <pre><code>git clone https://github.com/skt001/cloudflare.git
+cd cloudflare/counter/worker
 npx wrangler login
 npx wrangler deploy</code></pre>
                 <p>
                     デプロイ後に表示される <code>https://counter.&lt;サブドメイン&gt;.workers.dev/</code>
-                    の URL が、カウンター API です。表示ページ側は、リポジトリ直下の <code>config.example.js</code> を
+                    の URL が、カウンター API です。表示ページ側は、counter フォルダ直下の <code>config.example.js</code> を
                     <code>config.js</code> にコピーし、この URL に書き換えて使います。詳しくはリポジトリの
-                    <code>README.md</code> と <code>worker/README.md</code> を参照してください。
+                    <code>counter/README.md</code> と <code>counter/worker/README.md</code> を参照してください。
                 </p>
 
                 <h3>3. Worker からカウント数値を取得する</h3>
